@@ -1,26 +1,21 @@
 ---
-title: "许可与商业边界"
+title: "许可证与商标"
 parent: "05 开源"
 nav_order: 3
 ---
 
-# 许可与商业边界
+# 许可证与商标
 
-WorkbenchBridge 的开源核心采用 **Apache-2.0**。
+WorkbenchBridge 的代码采用 **Apache-2.0**。
 
-你可以使用、修改、分发、商业化开源核心，但必须保留版权、许可证和 NOTICE 声明。Apache-2.0 **不授予商标权**；WorkbenchBridge / 智台桥的名称和 Logo 不能用来把 fork 包装成官方项目。见[商标政策](../../TRADEMARK.md)（仓库根目录）。
+你可以使用、修改、分发、商业化代码，但必须保留版权、许可证和 NOTICE 声明。Apache-2.0 **不授予商标权**；WorkbenchBridge / 智台桥的名称和 Logo 不能用来把 fork 包装成官方项目。见[商标政策](../../TRADEMARK.md)（仓库根目录）。
 
-## 开源承诺
+## 贡献
 
-- 核心能力留在 Apache-2.0 仓库；
-- 不会为了逼迫付费而移除核心能力；
-- 商业模块/服务（如有）放在独立仓库或独立合同下；
-- 核心不要求 CLA，贡献使用 DCO 签核。
+贡献按 Apache-2.0 接受，使用 DCO 签核；项目不要求 CLA。见 [CONTRIBUTING.md](../../CONTRIBUTING.md) 与 [GOVERNANCE.md](../../GOVERNANCE.md)。
 
-可能单独提供的能力包括：私有化部署支持/SLA、认证连接器、合规证据包、高级企业身份/策略、WORM/HA、OEM/白标、培训认证。它们是可选项，不是使用开源核心的前提；具体范围与条款不在这份公开文档中列出。
+## 支持
 
-## 支持与商业咨询
-
-社区支持是 best-effort，不承诺 SLA。需要私有部署、SLA、认证连接器、合规证据、OEM/白标或培训时，通过 GitHub Discussion 或维护者联系；具体条款和客户信息私下沟通，不在公开仓库中列价格或客户承诺。
+社区支持是 best-effort。本仓库不承诺 SLA，也不在公开文档中发布价格、客户条款或商业承诺。见 [SUPPORT.md](../../SUPPORT.md)。
 
 完整边界见仓库根目录 [LICENSING.md](../../LICENSING.md)。

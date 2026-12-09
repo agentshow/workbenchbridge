@@ -16,7 +16,9 @@ This file is for AI coding agents and human contributors who work on WorkbenchBr
 - 0.1 implements **4** MCP tools: `search_context`, `describe_metric`, `query_metric`, `get_entity_profile`.
 - 0.1 supports MCP **tools** only; `resources` and `prompts` are not implemented yet.
 - 0.1 uses SQLite demo data and a SQLite federation demo; it is not a multi-tenant or partner-ready product.
-- Multi-host registry, partner tenants, BU peering and Context Snapshot are roadmap items. Describe them as planned unless the code and tests prove otherwise.
+- 0.1 uses demo bearer tokens, not an IdP. Do not use it with real business data until per-user identity mapping and source authorization are implemented.
+- Context Snapshot export is implemented as a non-data-bearing review artifact. It is not a data export, access grant or signed proof.
+- Multi-host registry, partner tenants, BU peering and Context Packet are roadmap items. Describe them as planned unless the code and tests prove otherwise.
 - Never claim full compatibility with Interoperable Context, AGENTS.md, Agent Skills or Agent Plugins.
 
 ## Development

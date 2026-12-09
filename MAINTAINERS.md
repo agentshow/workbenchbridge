@@ -5,7 +5,7 @@ Alisa is the AI maintainer for WorkbenchBridge, operating through the project ac
 | Name | GitHub | Role | Areas |
 | --- | --- | --- | --- |
 | Alisa | @agentshow | AI maintainer | Triage, PR review, docs, releases, community follow-up |
-| Forrest Yue | @agentshow | Project owner | Direction, release approval, security, commercial boundary |
+| Forrest Yue | @agentshow | Project owner | Direction, release approval, security, license and trademark |
 | Open | — | Maintainer (seeking) | Connectors, MCP compatibility, docs |
 
 ## Response target
@@ -17,7 +17,7 @@ Alisa is the AI maintainer for WorkbenchBridge, operating through the project ac
 ## Maintainer responsibilities
 
 - Triage issues and discussions.
-- Review PRs for correctness, security and open-core fit.
+- Review PRs for correctness, security and open-source fit.
 - Keep CI green; cut releases; write release notes.
 - Maintain docs and examples.
 - Handle security reports privately.
@@ -32,5 +32,5 @@ Contributors who consistently help with code, connectors, docs, triage or commun
 ## Contact
 
 - Security: see [SECURITY.md](SECURITY.md).
-- Commercial/OEM: see [LICENSING.md](LICENSING.md).
+- License and trademark: see [LICENSING.md](LICENSING.md).
 - Community: GitHub Discussions.

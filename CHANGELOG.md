@@ -11,7 +11,12 @@ All notable changes to this project will be documented here.
 
 ### Changed
 
+- Public positioning now leads with the enterprise context contract layer + lightweight runtime; multi-host is described as organization-level coexistence and replacement, not an employee switching between workbenches.
 - README, product definition and reference docs describe the multi-workbench, multi-business-unit and partner-boundary positioning.
+- Data-boundary wording is precise: the bridge does not persist business rows; cross-source joins are bounded in-process work.
+- 0.2 now includes a minimal IdP/JWT identity gate before real-data pilots; 0.3 keeps full OIDC and token exchange.
+- Roadmap adds host compatibility checks, aggregation suppression and the rule that Context Packet handoff is not an authorization mechanism.
+- Public docs keep the repository open-source-focused: license and trademark rules only, without pricing or customer-specific commercial terms.
 - Test suite count corrected to 20 tests.
 
 ## [0.1.0] — 2026-12-08

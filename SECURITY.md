@@ -25,7 +25,7 @@ Do not include real customer data, tokens, or personal information. Redact logs.
 - Best-effort acknowledgement within 7 days for the MVP.
 - A triage decision and, where possible, a fix or mitigation.
 - Credit if you want it, after the fix is released.
-- No formal SLA until a commercial support contract exists.
+- No formal SLA is offered through this repository.
 
 ## Scope
 

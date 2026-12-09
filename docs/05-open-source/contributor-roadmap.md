@@ -12,25 +12,27 @@ nav_order: 4
 
 - 0.1 MVP：4 个 MCP tools、语义 Manifest、策略、SQLite 哈希链审计、SQLite 联邦演示、HTTP + stdio、snapshot 预览、20 项测试。
 - 0.1 不支持 MCP `resources`/`prompts`，不支持多租户/伙伴边界/BU peering。
-- 产品定位已扩展为“企业 AI 互操作控制面”；但代码仍按 0.1 的边界推进。
+- 产品定位是“企业上下文契约层 + 轻运行时”，多 Host/多 BU/伙伴场景下延伸为互操作控制面；代码仍按 0.1 的边界推进。
 
 ## 优先级
 
 ### P0 · 现在可以做（docs / tests / examples）
 
 1. **Host 接入示例**：Claude Desktop、Cursor、VS Code、通用 HTTP/stdio；每个示例给出最小配置和已知限制。
-2. **多 Host 一致性测试**：同一指标在两个 Host 下返回相同结果；只做工具层，不引入新运行时。
-3. **错误信息与排障**：把常见失败（token、schema、policy deny、SQLite demo）写成可执行步骤。
-4. **文档校对/翻译**：中英文术语一致；不夸大 0.1 能力。
+2. **Host 兼容矩阵**：记录远程 MCP、管理员配置下发、每用户身份传递、tools 稳定性和 resources/prompts 支持；未实测的 Host 不写成“已验证”。
+3. **多 Host 一致性测试**：同一指标在两个 Host 下返回相同结果；只做工具层，不引入新运行时。
+4. **错误信息与排障**：把常见失败（token、schema、policy deny、SQLite demo）写成可执行步骤。
+5. **文档校对/翻译**：中英文术语一致；不夸大 0.1 能力。
 
 **验收：** CI 绿、DCO、无新依赖、不触碰 `.github/workflows/*`。
 
 ### P1 · 0.2 互操作基础（需要 owner review）
 
-1. **Context Snapshot 导入/导出**：把 manifest、policy 摘要、来源、版本、审计锚点导出为 JSON；导入时校验版本和来源；默认不导出原始业务数据。
-2. **MCP resources 最小集**：`context://manifest`、`context://metric/<name>`；只读、按用户身份鉴权、返回引用；不把资源当绕过策略的后门。
+1. **Context Snapshot 评审指南**：0.1 已有非数据型导出；下一步补“怎么审、哪些字段绝不能出现、如何做差异对比”的清单与测试夹具。
+2. **MCP resources 最小集**：`context://manifest`、`context://metric/<name>`；只读、按用户身份鉴权、返回引用；不把资源当绕过策略的后门。先验证目标 Host 真的消费 resources。
 3. **Host & Agent Registry**：配置哪些 Host/Agent 类型被允许、能用哪些工具、审计标签是什么；支持吊销。
-4. **伙伴租户最小实现**：独立 token/tenant、工具白名单、时限、行过滤；先做设计 + 测试，不做“通用多租户平台”。
+4. **最小身份接入**：验证 IdP JWT，提取 user/tenant/group/clearance 并映射策略；完整 Token Exchange 仍在 0.3。
+5. **伙伴租户最小实现**：独立 token/tenant、工具白名单、时限、行过滤；先做设计 + 测试，不做“通用多租户平台”。
 
 **验收：** schema/测试/威胁模型更新；至少一个负向测试（越权必须失败）；不改变 0.1 默认行为。
 
@@ -38,8 +40,8 @@ nav_order: 4
 
 1. **OIDC + Token Exchange**：用户身份到源系统 ACL 的受控交换；禁止共享服务账号。
 2. **策略版本/审批/回滚**：策略即代码；变更可审计、可回滚。
-3. **BU peering**：总部控制面 + 事业部边缘；跨 BU 只交换上下文包/聚合结果；双记账。
-4. **Context Packet 交接**：事实、定义、来源、策略、审计锚点、过期时间；下游再执行策略。
+3. **BU peering**：总部控制面 + 事业部边缘；跨 BU 只交换上下文包/聚合结果；双记账；最小分组规模、抑制规则、查询次数/差值检测。
+4. **Context Packet 交接**：事实、定义、来源、策略、审计锚点、过期时间；不携带 token；下游重新认证与执行策略。
 
 **验收：** 威胁模型、回滚演练、跨租户负向测试、owner 确认。
 

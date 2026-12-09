@@ -158,4 +158,4 @@ nav_order: 1
 
 ## 漏洞报告
 
-不要开公开 issue。见根目录 [SECURITY.md](../../SECURITY.md)。MVP 阶段没有正式 SLA；正式支持合同可约定响应时限。
+不要开公开 issue。见根目录 [SECURITY.md](../../SECURITY.md)。MVP 阶段不承诺 SLA。

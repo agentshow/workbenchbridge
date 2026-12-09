@@ -1,6 +1,6 @@
 # WorkbenchBridge · 智台桥
 
-**让 AI 工作台真正落地企业的中立上下文桥。**
+**企业上下文契约层 + 轻运行时；在多 Host、多事业部与伙伴场景下延伸为受治理的互操作控制面。**
 
 **快速入口：** [5 分钟快速开始](docs/04-deployment/quickstart.md) · [架构总览](docs/02-architecture/architecture-overview.md) · [安全与威胁模型](docs/03-security/threat-model.md) · [适合新手的任务](https://github.com/agentshow/workbenchbridge/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) · [讨论区](https://github.com/agentshow/workbenchbridge/discussions)
 
@@ -12,7 +12,7 @@
 
 > AI 工作台在会议室里演示很容易，在真实企业里部署很难。WorkbenchBridge 就站在中间：一个受治理的 MCP 端点、一份企业自有的语义契约、一个权限与审计边界、多个数据源连接器。
 
-**状态：0.1 MVP。** 已经可以运行、已有测试，但还不是生产认证版本。接入真实数据前请先读[生产检查表](docs/04-deployment/production-checklist.md)。
+**状态：0.1 MVP。** 已经可以运行、已有测试，但还不是生产认证版本。它使用演示 Bearer token 和 SQLite 演示连接器；在完成[生产检查表](docs/04-deployment/production-checklist.md)中的身份与源端授权检查前，不要接入真实业务数据。
 
 ---
 
@@ -24,8 +24,8 @@
 
 ```mermaid
 flowchart LR
-    U[员工] --> H1[AI 工作台 A]
-    U --> H2[AI 工作台 B]
+    U1[事业部 A 的员工] --> H1[AI 工作台 A]
+    U2[事业部 B 的员工] --> H2[AI 工作台 B]
     H1 -->|MCP + 员工身份| B[WorkbenchBridge]
     H2 -->|MCP + 员工身份| B
     B --> M[企业语义清单]
@@ -37,7 +37,7 @@ flowchart LR
     C --> S4[文档/知识库]
 ```
 
-桥不把业务数据复制成一个新数据库。它做的是翻译意图、执行权限、联邦查询、组装带引用的上下文包，并记录这次访问。
+桥默认不把业务行持久化成一个新数据库。它做的是翻译意图、执行权限、在需要时做有界 Join、组装带引用的上下文包，并记录这次访问。
 
 ---
 
@@ -59,10 +59,11 @@ flowchart LR
 - **四个意图工具**：`search_context`、`describe_metric`、`query_metric`、`get_entity_profile`。
 - **企业语义清单**：指标定义、公式、负责人、期间、维度、数据源映射、实体定义。
 - **服务端权限**：角色密级、区域范围、字段脱敏、行数上限、显式拒绝名单。
-- **防篡改审计**：SQLite 追加式哈希链，`verify-audit` 可校验。
+- **防篡改审计**：SQLite 追加式哈希链，`verify-audit` 可校验；不是 WORM/SIEM/合规证据包。
+- **Context Snapshot 预览**：`snapshot` 导出语义契约、策略角色、逻辑源与审计锚点；不含业务行、令牌或连接器路径。
 - **跨源查询**：一个 SQLite 联邦连接，用 `ATTACH DATABASE` 演示 CRM + ERP + 财务的受治理 Join。
 - **零第三方运行时依赖**：Python 3.11+ 标准库。
-- **演示数据 + 16 项单元测试**：覆盖权限边界、脱敏、跨源 Join、MCP 调用、审计篡改检测。
+- **演示数据 + 20 项单元测试**：覆盖权限边界、脱敏、跨源 Join、MCP 调用、审计篡改检测和 Snapshot 泄漏检查。
 
 MVP 故意做小。它证明机制，不证明整个产品。
 
@@ -193,21 +194,19 @@ Name:  workbenchbridge
 - [快速开始](docs/04-deployment/quickstart.md)
 - [生产检查表](docs/04-deployment/production-checklist.md)
 - [开源治理](docs/05-open-source/governance.md)
-- [许可与商业边界](LICENSING.md)
+- [许可证与商标](LICENSING.md)
 - [支持](SUPPORT.md)
 - [路线图](ROADMAP.md)
 
 ---
 
-## 开源与商业边界
+## 许可证与商标
 
-核心是 **Apache-2.0**。你可以运行、fork、嵌入内部平台，或为它开发连接器。
+核心是 **Apache-2.0**。你可以运行、fork、嵌入内部平台，或为它开发连接器。核心不要求 CLA，贡献使用 DCO 签核。
 
-项目走 **open-core**：开源核心保持真正可用；商业模块和服务（如提供）独立、可选。不会为了逼迫付费而移除核心能力。核心不要求 CLA，贡献使用 DCO 签核。
+商标 **WorkbenchBridge / 智台桥** 与代码许可证分离。fork 可以存在，但不能冒充官方项目。本仓库不发布价格、客户条款或商业承诺。
 
-商标 **WorkbenchBridge / 智台桥** 与代码许可证分离。fork 可以存在，但不能冒充官方项目。
-
-边界见 [LICENSING.md](LICENSING.md)，品牌规则见 [TRADEMARK.md](TRADEMARK.md)。
+许可证边界见 [LICENSING.md](LICENSING.md)，品牌规则见 [TRADEMARK.md](TRADEMARK.md)。
 
 ---
 
@@ -228,7 +227,9 @@ Name:  workbenchbridge
 - 演示 Bearer token 不是身份提供商；生产需要 OIDC/SAML、token exchange、按员工的源系统凭据。
 - 审计是本地哈希链，不是 WORM 存储，也未接 SIEM。
 - 没有 HA、水平扩展、策略 UI、管理台、连接器市场。
+- 没有已验证的 Host 兼容矩阵。“任何 MCP 工作台”只表示协议层兼容，不表示已验证远程 MCP、管理员下发、每用户身份透传或 resources/prompts 支持。
 - 4 个工具是刻意收窄的；旧研究报告里的 9 工具是路线图，不是当前 API。
+- Context Snapshot 是评审锚点，不是数据导出、访问授权或签名证明。
 - 私有桥不等于零出域：SaaS 工作台仍会收到组装后的上下文包。见[私有化部署](docs/03-security/private-deployment.md)。
 
 ---

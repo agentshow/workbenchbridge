@@ -10,4 +10,4 @@ permalink: /05-open-source/
 - [开源治理](governance.md)
 - [贡献指南](contributing.md)
 - [贡献者路线图](contributor-roadmap.md)
-- [许可与商业边界](licensing.md)
+- [许可证与商标](licensing.md)

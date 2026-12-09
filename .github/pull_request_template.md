@@ -5,7 +5,7 @@ What changed and why?
 ## Type
 
 - [ ] Bug fix
-- [ ] Feature (open core)
+- [ ] Feature (open-source core)
 - [ ] Connector
 - [ ] Documentation
 - [ ] Tests / CI

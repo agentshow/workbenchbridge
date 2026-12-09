@@ -15,7 +15,7 @@
 
 ## 0.2 — Protocol and connector hardening
 
-- MCP conformance tests across hosts; better error mapping.
+- MCP conformance tests across hosts; a documented host compatibility matrix covering remote MCP, admin-managed deployment, per-user identity propagation and `resources`/`prompts`.
 - Connector interface: timeouts, pagination, rate limits, read-only enforcement.
 - PostgreSQL/MySQL connector; REST connector template.
 - Manifest JSON Schema + validation CLI.
@@ -23,8 +23,9 @@
 - Structured audit export (JSONL) + retention config.
 - Docker hardening (non-root, read-only FS, resource limits).
 - `AGENTS.md` at the repo root for human and AI contributors.
-- Context Snapshot export/import (manifest, policy summary, provenance, audit anchor; no raw business data by default).
-- MCP `resources`/`prompts` minimum surface: `context://manifest`, `context://metric/<name>`, controlled task prompts.
+- Context Snapshot export/import (manifest, policy summary, provenance, audit anchor; no raw business data by default). Snapshot is a review artifact, not an access grant or signed proof.
+- Minimal identity gate: validate an IdP-signed JWT and map user/tenant/group/clearance to policy before any real-data pilot.
+- MCP `resources`/`prompts` minimum surface after host consumption is verified: `context://manifest`, `context://metric/<name>`, controlled task prompts.
 - Host & Agent Registry: registered host/agent types, allowed tools, audit labels, revocation.
 - Partner-boundary minimum: separate tenant/token, purpose and time bounds, narrow tool allow-list (design + tests, not a general multi-tenant platform).
 
@@ -35,16 +36,16 @@
 - Admin UI (read-only first), audit viewer.
 - Per-tenant key isolation for private deployments.
 - Clear extension points for enterprise identity/policy add-ons.
-- BU peering: group control plane plus BU edges; cross-BU exchange of context packets/aggregates, not raw rows; double-entry audit.
+- BU peering: group control plane plus BU edges; cross-BU exchange of context packets/aggregates, not raw rows; double-entry audit; minimum group size, suppression and repeated-query/differencing checks.
 - Federated semantic mapping for cross-BU customer/product/entity keys.
-- Context Packet handoff: facts, definitions, provenance, policy, audit anchor, expiry, downstream policy re-check.
+- Context Packet handoff: facts, definitions, provenance, policy, audit anchor, expiry, downstream policy re-check; no credentials, and the receiver must re-authenticate.
 
 ## 0.4 — Evidence and reliability foundations
 
 - Audit export (JSONL) + retention config.
 - Query budget/circuit breaker; metrics/monitoring.
 - Upgrade/rollback/backup/restore drills.
-- Connector conformance tests for the open-core interface.
+- Connector conformance tests for the open-source connector interface.
 - Clear extension points for evidence, WORM and HA add-ons.
 
 ## 1.0 — Production candidate
@@ -64,11 +65,7 @@
 5. Add good-first-issues and a connector certification checklist.
 6. Improve context interoperability docs and conformance tests (host consistency, resources, snapshot round-trip).
 
-## Separate commercial work
-
-Some enterprise-specific needs — advanced identity/policy, WORM/evidence, certified connectors, HA/SLA, OEM/white-label and training — may be developed separately. They are not part of this open-core roadmap, and no core capability will be removed to force an upgrade. Details and terms are discussed privately, not published here.
-
-## Explicitly not planned for the open core
+## Explicitly not planned for the open-source core
 
 - Becoming an AI workbench/chat UI.
 - A general-purpose data warehouse/ETL.

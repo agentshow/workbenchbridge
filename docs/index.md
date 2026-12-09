@@ -10,7 +10,7 @@ permalink: /
 
 WorkbenchBridge 站在 AI 工作台、其他 AI Agent 系统与企业真实系统之间：工作台只连一个受治理的 MCP 端点，桥用企业自有的语义契约解释“这个数是什么意思”，用策略控制“谁能看到哪些行和字段”，用审计账本记录“谁在什么时候拿走了什么”，用连接器访问 CRM、ERP、财务、文档等源系统。它也为多事业部联邦和外部伙伴接入预留边界。
 
-它默认不复制业务数据，不替代工作台，也不把企业锁死在某一家厂商。
+它默认不持久化业务行，不替代工作台，也不把企业锁死在某一家厂商。跨源 Join 只在桥内临时处理，受行数、内存、超时与审计约束。
 
 ![有桥与无桥的数据流对比](assets/data-flow-compare.svg)
 
@@ -20,7 +20,7 @@ WorkbenchBridge 站在 AI 工作台、其他 AI Agent 系统与企业真实系�
 - **你是 AI 工作台厂商的 FDE / 解决方案架构师**：读[为什么是 WorkbenchBridge](00-overview/why-workbenchbridge.md) 与[接入 AI 工作台](04-deployment/connect-a-host.md)。
 - **你是企业 IT / 安全 / 数据治理负责人**：读[私有化部署与数据边界](03-security/private-deployment.md)、[权限与审计模型](02-architecture/policy-and-audit.md)、[生产检查表](04-deployment/production-checklist.md)。
 - **你是开发者**：从[快速开始](04-deployment/quickstart.md)与仓库根 README 开始。
-- **你想参与开源**：读[开源治理](05-open-source/governance.md)、[贡献指南](05-open-source/contributing.md)、[贡献者路线图](05-open-source/contributor-roadmap.md)、[许可与商业边界](05-open-source/licensing.md)。
+- **你想参与开源**：读[开源治理](05-open-source/governance.md)、[贡献指南](05-open-source/contributing.md)、[贡献者路线图](05-open-source/contributor-roadmap.md)、[许可证与商标](05-open-source/licensing.md)。
 
 ## 一句话边界
 

@@ -44,4 +44,4 @@ python -m unittest discover -s tests -v
 
 ## Boundary
 
-The open core is Apache-2.0 and does not require a CLA. If a feature is mostly enterprise-specific, maintainers may suggest a separate package. See [LICENSING.md](../05-open-source/licensing.md) and the root [CONTRIBUTING.md](../../CONTRIBUTING.md).
+The code in this repository is Apache-2.0 and does not require a CLA. If a feature is mostly enterprise-specific, maintainers may defer it to a future roadmap discussion. See [LICENSING.md](../05-open-source/licensing.md) and the root [CONTRIBUTING.md](../../CONTRIBUTING.md).

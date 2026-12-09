@@ -7,9 +7,9 @@ permalink: /en/
 
 # WorkbenchBridge — English docs
 
-**A vendor-neutral interoperability control plane for multiple AI workbenches, business units and partner agents.**
+**An enterprise context contract layer with a lightweight runtime, extending to a governed interoperability control plane for multiple AI workbenches, business units and partner agents.**
 
-Workbenches are easy to demo and hard to deploy. WorkbenchBridge sits between the workbench, other AI agent systems and the enterprise systems: one governed MCP endpoint, one enterprise-owned semantic contract, one policy and audit boundary, and many source connectors. By default it does not copy business data into a new database, and it does not replace the workbench. It is designed for multiple hosts, group business units and time-bound partner access; those latter capabilities are roadmap items, not 0.1 features.
+Workbenches are easy to demo and hard to deploy. WorkbenchBridge sits between the workbench, other AI agent systems and the enterprise systems: one governed MCP endpoint, one enterprise-owned semantic contract, one policy and audit boundary, and many source connectors. By default it does not persist business rows in a new database, and it does not replace the workbench. Cross-source joins are processed transiently in the bridge under row, memory, timeout and audit limits. It is designed for multiple hosts, group business units and time-bound partner access; those broader capabilities are roadmap items, not 0.1 features. It is a poor fit for a single small workbench with two or three sources and no governance pressure.
 
 ## Start here
 
@@ -17,7 +17,7 @@ Workbenches are easy to demo and hard to deploy. WorkbenchBridge sits between th
 - [Architecture](architecture.md) — the data flow, the semantic contract and the MCP topology.
 - [Security and private deployment](security.md) — what the bridge does and does not protect.
 - [Contributing](contributing.md) — the low-friction path for code, connectors and docs.
-- [Licensing and commercial boundary](licensing.md) — Apache-2.0 core, trademarks and separate commercial work.
+- [License and trademark](licensing.md) — Apache-2.0 core and brand rules.
 
 ## What it is / is not
 
@@ -31,7 +31,7 @@ Workbenches are easy to demo and hard to deploy. WorkbenchBridge sits between th
 
 ## Status
 
-0.1 MVP: four MCP tools, a SQLite federation demo, server-side policy, hash-chain audit, HTTP and stdio transports, a non-data-bearing snapshot export, and 20 tests. Read the [production checklist](../04-deployment/production-checklist.md) before using real data.
+0.1 MVP: four MCP tools, a SQLite federation demo, server-side policy, hash-chain audit, HTTP and stdio transports, a non-data-bearing snapshot export, and 20 tests. It uses demo bearer tokens and demo connectors; do not use it with real business data until the identity and source-authorization checks in the [production checklist](../04-deployment/production-checklist.md) are complete.
 
 ## Chinese docs
 

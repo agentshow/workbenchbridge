@@ -34,9 +34,9 @@ Example:
 
 > "Acme Context Bridge — an independent fork of WorkbenchBridge. Not affiliated with or endorsed by the WorkbenchBridge project."
 
-## Commercial use
+## Use of the marks
 
-OEM/white-label, hosted service, training/certification, or use of the marks in a product name requires a written agreement. See [LICENSING.md](LICENSING.md).
+Use of the marks in a product or service name, hosted offering, certification claim or training program requires written permission. See [LICENSING.md](LICENSING.md).
 
 ## Brand protection
 
