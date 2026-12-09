@@ -18,7 +18,7 @@ nav_order: 2
 | --- | --- | --- | --- |
 | 共享知识库 | 多个 Agent 读同一套业务资料 | 通过受治理的 `search_context` 和只读 resources 暴露知识；权限在服务端执行 | 搜索已实现；resources 未实现 |
 | 复用 Skills / Plugins / 指令 | 换 Agent 不重配技能和工作流 | 提供 `AGENTS.md` 与部署 Skill；把“接源/建语义域”的方法沉淀为可复用资产 | `AGENTS.md` 已加入；Skill 化仍在规划 |
-| 跨 Agent 传递成果 | 一个 Agent 的文档成为另一个 Agent 的输入 | 设计 **Context Packet**：事实、定义、来源、策略、审计锚点、交接时限；不携带原始明细 | 规范草案；未实现 |
+| 跨 Agent 传递成果 | 一个 Agent 的文档成为另一个 Agent 的输入 | 设计 **Context Packet**：事实、定义、来源、策略、审计锚点、交接时限；不携带原始明细、token 或连接器凭证；接收方必须重新认证与授权 | 规范草案；未实现 |
 
 ## 四项基础标准的位置
 
@@ -42,8 +42,9 @@ nav_order: 2
 2. **Context Snapshot**：导出/导入语义契约、策略摘要、来源、版本、审计锚点；默认不导出原始业务数据。
 3. **MCP resources/prompts 最小集**：`context://manifest`、`context://metric/<name>`、受控任务模板。
 4. **Host & Agent Registry**：企业知道哪些 Host/Agent 被允许接入、能用哪些工具。
-5. **Context Packet 规范**：定义交接包的最小字段、签名/摘要、过期与下游策略再执行。
+5. **Context Packet 规范**：定义交接包的最小字段、签名/摘要、过期与下游策略再执行；`allowed_next_agents` 只是元数据声明，不是访问控制；签名前不得跨组织使用。
 6. **一致性测试**：两个 Host 对同一指标/同一资源的结果是否一致；伙伴边界是否能被绕过。
+7. **Host 兼容矩阵**：在投入 resources/prompts 前，先验证目标 Host 是否真的消费这些能力，以及是否支持远程 MCP、管理员下发与每用户身份传递。
 
 ## 判断标准
 

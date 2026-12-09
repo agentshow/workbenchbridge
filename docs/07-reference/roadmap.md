@@ -12,9 +12,9 @@ nav_order: 4
 
 | 版本 | 主题 | 关键能力 |
 | --- | --- | --- |
-| 0.1（当前） | MVP | 4 工具、Manifest、策略、哈希链审计、SQLite 联邦、HTTP/stdio、18 测试 |
-| 0.2 | 协议/互操作/连接器硬化 | MCP 兼容测试、`AGENTS.md`、Context Snapshot、resources/prompts 最小集、Host/Agent Registry、伙伴边界最小实现、Postgres/MySQL/REST 连接器、JSON Schema、超时/限流 |
-| 0.3 | 身份/策略/联邦基础 | OIDC 登录、token exchange、策略版本/审批/回滚、BU peering、联邦语义映射、双记账、Context Packet、只读管理台/审计查看 |
+| 0.1（当前） | MVP | 4 工具、Manifest、策略、哈希链审计、SQLite 联邦、HTTP/stdio、Snapshot 预览、20 测试 |
+| 0.2 | 协议/互操作/连接器硬化 | MCP 兼容测试与 Host 兼容矩阵、`AGENTS.md`、Context Snapshot 评审/差异、resources/prompts 最小集、Host/Agent Registry、最小身份接入、伙伴边界最小实现、Postgres/MySQL/REST 连接器、JSON Schema、超时/限流 |
+| 0.3 | 身份/策略/联邦基础 | 完整 OIDC、token exchange、源端 per-user 凭据、策略版本/审批/回滚、BU peering、联邦语义映射、双记账、聚合抑制、Context Packet、只读管理台/审计查看 |
 | 0.4 | 证据/可靠性基础 | JSONL 审计导出/保留、查询预算/熔断、监控、升级/回滚/备份演练、连接器一致性测试 |
 | 1.0 | 生产候选 | 安全评审/渗透、SBOM/签名、升级/回滚/备份、兼容矩阵、参考部署、稳定协议/连接器接口 |
 
@@ -25,10 +25,6 @@ nav_order: 4
 3. 连接器模板（Postgres、MySQL、REST、CSV）。
 4. 文档/翻译。
 5. good first issue + 连接器接口测试清单。
-
-## 独立扩展
-
-高级企业身份/策略、WORM/证据、HA/SLA、认证连接器、OEM/白标、培训认证等企业特有需求，可能作为独立模块/服务推进。它们不属于开源核心路线图，也不会为了收费而移除核心能力；具体范围和条款不在这份公开文档中列出。
 
 ## 不做
 

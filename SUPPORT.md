@@ -8,7 +8,7 @@
 - **Connectors**: connector request template.
 - **Security**: private report per [SECURITY.md](SECURITY.md); do not open a public issue.
 
-Community support is best-effort. The MVP has no SLA.
+Community support is best-effort. This repository offers no SLA and publishes no commercial support terms.
 
 ## What to include
 
@@ -19,10 +19,6 @@ Community support is best-effort. The MVP has no SLA.
 - Minimal config (redacted).
 - Error text/logs (redacted).
 - What you tried.
-
-## Commercial support
-
-For private deployment, SLA, certified connectors, compliance evidence, OEM/white-label or training, see [LICENSING.md](LICENSING.md). A separate contract is required; this repository does not publish prices or customer-specific terms.
 
 ## Do not post
 

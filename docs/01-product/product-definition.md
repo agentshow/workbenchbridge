@@ -8,7 +8,7 @@ nav_order: 1
 
 ## 定义
 
-**WorkbenchBridge（智台桥）是企业 AI 系统的互操作控制面 + 轻运行时。**
+**WorkbenchBridge（智台桥）是企业上下文契约层 + 轻运行时；在多 Host、多 BU、伙伴场景下，它延伸为受治理的互操作控制面。**
 
 它在 AI 工作台、其他 AI Agent 系统与企业源系统之间提供：
 
@@ -19,7 +19,7 @@ nav_order: 1
 - 一组南向连接器，访问 CRM、ERP、财务、文档、数据湖等源系统。
 - 一套可选的边界机制，用于多事业部联邦和外部伙伴接入。
 
-它默认不复制业务数据，不替代工作台，不做数据中台。
+它默认不持久化业务行，不替代工作台，不做数据中台。跨源 Join 会在桥内临时读取参与行并即时聚合，受行数、内存、超时与审计约束。
 
 ## 为什么需要“互操作控制面”
 
@@ -84,20 +84,20 @@ WorkbenchBridge 把“连接”与“治理”拆开：连接可以多、可以�
 - `snapshot` 命令：导出不含业务行、令牌和连接器路径的 Context Snapshot（语义契约、策略角色、逻辑源、审计锚点）。
 - 演示数据、20 项测试、Docker。
 
-> 0.1 是“单桥可信”的证明，不是多 Host Registry、伙伴租户或 BU peering 的完成态。
+> 0.1 是“单桥可信”的证明，不是多 Host Registry、伙伴租户或 BU peering 的完成态。身份仍使用演示 Bearer token；在 IdP 每用户身份映射和源端授权路径走通前，不得用于真实数据。
 
 ## 0.2+ 扩展方向
 
-- 0.2：`AGENTS.md`、MCP resources/prompts 最小集、Host & Agent Registry、伙伴租户/时限授权最小实现、Context Snapshot 签名与差异对比。
-- 0.3：OIDC、Token Exchange、策略版本/审批/回滚、BU peering、联邦语义映射、双记账。
+- 0.2：`AGENTS.md`、MCP resources/prompts 最小集、Host & Agent Registry、最小身份接入（IdP JWT 校验与策略映射）、伙伴租户/时限授权最小实现、Context Snapshot 签名与差异对比。
+- 0.3：完整 OIDC、Token Exchange、源端 per-user 凭据、策略版本/审批/回滚、BU peering、联邦语义映射、双记账。
 - 0.4：审计导出/保留、HA、连接器一致性测试、升级/回滚演练。
 - 1.0：安全评审、SBOM/签名镜像、3+ Host 兼容矩阵、私有云/气隙/伙伴边界参考部署。
 
-高级企业身份/策略、WORM/证据、HA、认证连接器、合规包等企业特有需求，可能采用独立模块/独立合同，不改变开源核心的 Apache-2.0。见[许可与商业边界](../05-open-source/licensing.md)。
+企业特有身份/策略、WORM/证据、HA、认证连接器等需求，属于路线图中的后续能力，是否进入本仓库由公开路线图和贡献评审决定。许可证边界见[许可证与商标](../05-open-source/licensing.md)。
 
 ## 成功标准
 
-产品是否真的有用，不看 star 数，看这些：
+产品是否真的有用，不看 star 数，看这些（当前都是试点验收目标，不是已达成结果）：
 
 - **部署时间**：从接上桥到第一个受治理查询，是否从周降到小时。
 - **口径一致率**：两个 Host 对同一指标的结果是否一致。

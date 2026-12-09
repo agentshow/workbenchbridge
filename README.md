@@ -1,6 +1,6 @@
 # WorkbenchBridge · 智台桥
 
-**The vendor-neutral interoperability control plane for enterprise AI systems.**
+**An enterprise context contract layer with a lightweight runtime, extending to a governed interoperability control plane.**
 
 让多个 AI 工作台、事业部与伙伴 Agent，在受治理边界内协作。
 
@@ -23,7 +23,9 @@
 - Groups with multiple business units, each running its own AI platform or workbench, that need shared semantics without centralising raw data.
 - Enterprises that need to let a supplier, distributor or partner agent read a narrow, time-bound slice of their systems.
 
-**Status: 0.1 MVP.** The bridge is runnable and tested, but it is not yet a production-certified product. Read [Production checklist](docs/04-deployment/production-checklist.md) before using it with real data.
+It is a poor fit for a single small workbench with two or three sources and no governance pressure; direct integrations are usually cheaper there. The value grows with the number of hosts, business units, compliance constraints and integration churn.
+
+**Status: 0.1 MVP.** The bridge is runnable and tested, but it is not yet a production-certified product. It uses demo bearer tokens and SQLite demo connectors; do not point it at real business data until the identity and source-authorization checks in the [Production checklist](docs/04-deployment/production-checklist.md) are complete.
 
 ---
 
@@ -47,8 +49,8 @@ With WorkbenchBridge, hosts connect to one governed endpoint. Source systems sta
 
 ```mermaid
 flowchart LR
-    U[Employee] --> H1[AI workbench A]
-    U --> H2[AI workbench B]
+    U1[Employee in business unit A] --> H1[AI workbench A]
+    U2[Employee in business unit B] --> H2[AI workbench B]
     H1 -->|MCP + user identity| B[WorkbenchBridge]
     H2 -->|MCP + user identity| B
     B --> M[Enterprise semantic manifest]
@@ -60,7 +62,7 @@ flowchart LR
     C --> S4[Documents]
 ```
 
-By default, the bridge does **not** copy business data into a new database. It translates intent, applies permissions, federates queries, assembles a cited context package, and records the access.
+By default, the bridge does **not persist business rows** in a new database. It translates intent, applies permissions, performs bounded in-process joins where needed, assembles a cited context package, and records the access.
 
 ---
 
@@ -80,7 +82,7 @@ The design is deliberately not tied to one host or one company org chart.
 
 | Pattern | What WorkbenchBridge provides | What it deliberately does not do |
 | --- | --- | --- |
-| One enterprise, 2–4 workbenches | One MCP endpoint, one semantic contract, one policy/audit boundary; employees switch hosts without re-integrating sources | Become a chat UI, session store or agent runtime |
+| One enterprise, 2–4 workbenches | One MCP endpoint, one semantic contract, one policy/audit boundary; an organization can replace a host without re-integrating sources, while each employee keeps one seat account | Become a chat UI, session store or agent runtime |
 | Group with multiple business units | A lightweight control plane for shared semantics and audit; local execution at each BU edge; governed peering for cross-BU questions | Centralise raw data into a group data lake |
 | External supplier / partner agent | A separate partner tenant, purpose-bound and time-bound grants, a narrow read-only tool surface, independent audit | Give partners the same token or tool surface as employees |
 | M&A / reorganisation | Two edges plus a temporary semantic mapping; revoke the peering when the transition ends | Force an immediate system consolidation |
@@ -245,21 +247,19 @@ Start here:
 - [Troubleshooting](docs/en/troubleshooting.md)
 - [Production checklist](docs/04-deployment/production-checklist.md)
 - [Open-source governance](docs/05-open-source/governance.md)
-- [Licensing and commercial boundary](LICENSING.md)
+- [License and trademark](LICENSING.md)
 - [Support](SUPPORT.md)
 - [Roadmap](ROADMAP.md)
 
 ---
 
-## License and commercial boundary
+## License and trademark
 
-The open core is **Apache-2.0**. You can run it, fork it, embed it in an internal platform, or build a connector for it.
+The code is **Apache-2.0**. You can run it, fork it, embed it in an internal platform, or build a connector for it. The project does not require a CLA; contributions use DCO sign-off.
 
-The project follows an **open-core** model: the open core stays genuinely usable; commercial add-ons and services, when offered, are separate and optional. No core capability will be removed solely to force a paid upgrade. The core does not require a CLA; contributions use DCO sign-off.
+The trademark **WorkbenchBridge / 智台桥** is separate from the code license. Forks may exist; they may not present themselves as the official project. This repository does not publish prices, customer terms or commercial commitments.
 
-The trademark **WorkbenchBridge / 智台桥** is separate from the code license. Forks may exist; they may not present themselves as the official project.
-
-Read [LICENSING.md](LICENSING.md) for the exact boundary and [TRADEMARK.md](TRADEMARK.md) for brand rules.
+Read [LICENSING.md](LICENSING.md) for the license boundary and [TRADEMARK.md](TRADEMARK.md) for brand rules.
 
 ---
 
@@ -279,7 +279,9 @@ Read [LICENSING.md](LICENSING.md) for the exact boundary and [TRADEMARK.md](TRAD
 - Demo bearer tokens are not an identity provider; production needs OIDC/SAML, token exchange and per-user source credentials.
 - Audit is a local hash chain, not WORM storage or an external SIEM integration.
 - No HA, horizontal scaling, policy UI, admin console or connector marketplace yet.
+- No verified host compatibility matrix yet. “Any MCP host” means protocol-level compatibility, not tested support for remote MCP, admin-managed deployment, per-user identity propagation or `resources`/`prompts`.
 - The 4-tool surface is intentionally narrow; the 9-tool design in the older research report is a roadmap, not the current API.
+- Context Snapshot is a review artifact, not a data export, access grant or signed proof.
 - Private bridge does not mean zero data egress: a SaaS workbench still receives the assembled context package. See [Private deployment](docs/03-security/private-deployment.md).
 
 ---

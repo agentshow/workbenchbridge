@@ -11,7 +11,7 @@ We want WorkbenchBridge to be a place where people can discuss enterprise AI inf
 - Respect different deployment realities: a bank, a hospital, and a 20-person startup do not need the same design.
 - Do not post customer data, tokens, credentials, or personal information.
 - Do not use issues for vendor marketing, spam, or repeated self-promotion.
-- Accept that maintainers may say "no" to a feature that does not fit the open-core boundary.
+- Accept that maintainers may say "no" to a feature that does not fit the open-source scope.
 
 ## Unacceptable behavior
 
