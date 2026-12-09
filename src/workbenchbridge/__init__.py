@@ -1,3 +1,3 @@
-"""WorkbenchBridge: an enterprise AI interoperability control plane."""
+"""WorkbenchBridge: an enterprise context contract layer with a lightweight runtime."""
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
