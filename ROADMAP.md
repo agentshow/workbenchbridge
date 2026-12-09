@@ -10,7 +10,7 @@
 - Role/region/clearance/masking/row-limit/deny-list policy.
 - SQLite hash-chain audit + `verify-audit`.
 - SQLite federation demo (ATTACH DATABASE).
-- Demo data + 16 tests + Docker.
+- Demo data + 18 tests + Docker.
 - Docs: architecture, security, deployment, contributing.
 
 ## 0.2 — Protocol and connector hardening
@@ -22,6 +22,11 @@
 - Policy simulation CLI/API improvements.
 - Structured audit export (JSONL) + retention config.
 - Docker hardening (non-root, read-only FS, resource limits).
+- `AGENTS.md` at the repo root for human and AI contributors.
+- Context Snapshot export/import (manifest, policy summary, provenance, audit anchor; no raw business data by default).
+- MCP `resources`/`prompts` minimum surface: `context://manifest`, `context://metric/<name>`, controlled task prompts.
+- Host & Agent Registry: registered host/agent types, allowed tools, audit labels, revocation.
+- Partner-boundary minimum: separate tenant/token, purpose and time bounds, narrow tool allow-list (design + tests, not a general multi-tenant platform).
 
 ## 0.3 — Identity and policy foundations
 
@@ -30,6 +35,9 @@
 - Admin UI (read-only first), audit viewer.
 - Per-tenant key isolation for private deployments.
 - Clear extension points for enterprise identity/policy add-ons.
+- BU peering: group control plane plus BU edges; cross-BU exchange of context packets/aggregates, not raw rows; double-entry audit.
+- Federated semantic mapping for cross-BU customer/product/entity keys.
+- Context Packet handoff: facts, definitions, provenance, policy, audit anchor, expiry, downstream policy re-check.
 
 ## 0.4 — Evidence and reliability foundations
 
@@ -54,6 +62,7 @@
 3. Grow connector templates (Postgres, MySQL, REST, CSV).
 4. Improve docs and translations.
 5. Add good-first-issues and a connector certification checklist.
+6. Improve context interoperability docs and conformance tests (host consistency, resources, snapshot round-trip).
 
 ## Separate commercial work
 

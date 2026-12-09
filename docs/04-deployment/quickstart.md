@@ -166,7 +166,7 @@ python -m workbenchbridge --config config/config.json verify-audit
 python -m unittest discover -s tests -v
 ```
 
-预期 16 项通过。
+预期 18 项通过。
 
 ## 8. 用 MCP 客户端接入
 

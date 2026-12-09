@@ -7,9 +7,9 @@ permalink: /en/
 
 # WorkbenchBridge — English docs
 
-**A vendor-neutral context bridge for deploying AI workbenches in real enterprises.**
+**A vendor-neutral interoperability control plane for multiple AI workbenches, business units and partner agents.**
 
-Workbenches are easy to demo and hard to deploy. WorkbenchBridge sits between the workbench and the enterprise systems: one governed MCP endpoint, one enterprise-owned semantic contract, one policy and audit boundary, and many source connectors. It does not copy business data into a new database, and it does not replace the workbench.
+Workbenches are easy to demo and hard to deploy. WorkbenchBridge sits between the workbench, other AI agent systems and the enterprise systems: one governed MCP endpoint, one enterprise-owned semantic contract, one policy and audit boundary, and many source connectors. By default it does not copy business data into a new database, and it does not replace the workbench. It is designed for multiple hosts, group business units and time-bound partner access; those latter capabilities are roadmap items, not 0.1 features.
 
 ## Start here
 
@@ -31,7 +31,7 @@ Workbenches are easy to demo and hard to deploy. WorkbenchBridge sits between th
 
 ## Status
 
-0.1 MVP: four MCP tools, a SQLite federation demo, server-side policy, hash-chain audit, HTTP and stdio transports, 16 tests. Read the [production checklist](../04-deployment/production-checklist.md) before using real data.
+0.1 MVP: four MCP tools, a SQLite federation demo, server-side policy, hash-chain audit, HTTP and stdio transports, 18 tests. Read the [production checklist](../04-deployment/production-checklist.md) before using real data.
 
 ## Chinese docs
 

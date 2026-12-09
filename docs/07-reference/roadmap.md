@@ -12,9 +12,9 @@ nav_order: 4
 
 | 版本 | 主题 | 关键能力 |
 | --- | --- | --- |
-| 0.1（当前） | MVP | 4 工具、Manifest、策略、哈希链审计、SQLite 联邦、HTTP/stdio、16 测试 |
-| 0.2 | 协议/连接器硬化 | MCP 兼容测试、Postgres/MySQL/REST 连接器、JSON Schema、超时/限流、审计导出 |
-| 0.3 | 身份/策略基础 | OIDC 登录、token exchange、策略版本/审批/回滚、只读管理台/审计查看 |
+| 0.1（当前） | MVP | 4 工具、Manifest、策略、哈希链审计、SQLite 联邦、HTTP/stdio、18 测试 |
+| 0.2 | 协议/互操作/连接器硬化 | MCP 兼容测试、`AGENTS.md`、Context Snapshot、resources/prompts 最小集、Host/Agent Registry、伙伴边界最小实现、Postgres/MySQL/REST 连接器、JSON Schema、超时/限流 |
+| 0.3 | 身份/策略/联邦基础 | OIDC 登录、token exchange、策略版本/审批/回滚、BU peering、联邦语义映射、双记账、Context Packet、只读管理台/审计查看 |
 | 0.4 | 证据/可靠性基础 | JSONL 审计导出/保留、查询预算/熔断、监控、升级/回滚/备份演练、连接器一致性测试 |
 | 1.0 | 生产候选 | 安全评审/渗透、SBOM/签名、升级/回滚/备份、兼容矩阵、参考部署、稳定协议/连接器接口 |
 

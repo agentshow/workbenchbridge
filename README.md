@@ -1,10 +1,10 @@
 # WorkbenchBridge · 智台桥
 
-**The vendor-neutral context bridge for AI workbench deployment.**
+**The vendor-neutral interoperability control plane for enterprise AI systems.**
 
-让 AI 工作台真正落地企业的中立上下文桥。
+让多个 AI 工作台、事业部与伙伴 Agent，在受治理边界内协作。
 
-**Start here:** [5-minute quickstart](docs/en/quickstart.md) · [Troubleshooting](docs/en/troubleshooting.md) · [Architecture](docs/02-architecture/architecture-overview.md) · [Security and threat model](docs/03-security/threat-model.md) · [Good first issues](https://github.com/agentshow/workbenchbridge/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) · [Discussions](https://github.com/agentshow/workbenchbridge/discussions)
+**Start here:** [5-minute quickstart](docs/en/quickstart.md) · [Troubleshooting](docs/en/troubleshooting.md) · [Architecture](docs/02-architecture/architecture-overview.md) · [Product definition](docs/01-product/product-definition.md) · [Context interoperability](docs/01-product/interoperable-context.md) · [Contributor roadmap](docs/05-open-source/contributor-roadmap.md) · [Good first issues](https://github.com/agentshow/workbenchbridge/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) · [Discussions](https://github.com/agentshow/workbenchbridge/discussions)
 
 ![WorkbenchBridge](docs/assets/social-preview.png)
 
@@ -13,13 +13,15 @@
 [![Python](https://img.shields.io/badge/python-3.11%2B-3776AB.svg)](pyproject.toml)
 [![MCP](https://img.shields.io/badge/MCP-2025--06--18-6f42c1.svg)](docs/07-reference/mcp-tools.md)
 
-> AI workbenches are easy to demo in a boardroom and hard to deploy in a real enterprise. WorkbenchBridge is the layer between the two: one governed MCP endpoint, one enterprise-owned semantic contract, one policy and audit boundary, and many source connectors.
+> AI workbenches are easy to demo in a boardroom and hard to deploy across a real enterprise. WorkbenchBridge is the layer between them: one governed MCP endpoint, one enterprise-owned semantic contract, one policy and audit boundary, many source connectors, and clear boundaries for multiple workbenches, business units and external partners.
 
 **Who it is for**
 
 - Enterprise AI platform teams deploying workbenches into regulated environments.
 - AI workbench vendors that need a reusable enterprise deployment layer.
 - Architects and security teams that want one governed MCP boundary instead of N direct integrations.
+- Groups with multiple business units, each running its own AI platform or workbench, that need shared semantics without centralising raw data.
+- Enterprises that need to let a supplier, distributor or partner agent read a narrow, time-bound slice of their systems.
 
 **Status: 0.1 MVP.** The bridge is runnable and tested, but it is not yet a production-certified product. Read [Production checklist](docs/04-deployment/production-checklist.md) before using it with real data.
 
@@ -58,7 +60,7 @@ flowchart LR
     C --> S4[Documents]
 ```
 
-The bridge does **not** copy business data into a new database. It translates intent, applies permissions, federates queries, assembles a cited context package, and records the access.
+By default, the bridge does **not** copy business data into a new database. It translates intent, applies permissions, federates queries, assembles a cited context package, and records the access.
 
 ---
 
@@ -72,6 +74,19 @@ The bridge does **not** copy business data into a new database. It translates in
 | A semantic manifest owned by the enterprise | A hard-coded pile of vendor-specific prompts |
 | A connector hub that can federate across sources | A data replication or ETL platform |
 
+### Multi-workbench, multi-BU and partner boundaries
+
+The design is deliberately not tied to one host or one company org chart.
+
+| Pattern | What WorkbenchBridge provides | What it deliberately does not do |
+| --- | --- | --- |
+| One enterprise, 2–4 workbenches | One MCP endpoint, one semantic contract, one policy/audit boundary; employees switch hosts without re-integrating sources | Become a chat UI, session store or agent runtime |
+| Group with multiple business units | A lightweight control plane for shared semantics and audit; local execution at each BU edge; governed peering for cross-BU questions | Centralise raw data into a group data lake |
+| External supplier / partner agent | A separate partner tenant, purpose-bound and time-bound grants, a narrow read-only tool surface, independent audit | Give partners the same token or tool surface as employees |
+| M&A / reorganisation | Two edges plus a temporary semantic mapping; revoke the peering when the transition ends | Force an immediate system consolidation |
+
+> A workbench connection is not a trust boundary. Neither is a business-unit boundary or a partner relationship. Every call still carries an identity, a tenant, a purpose and a policy decision.
+
 ---
 
 ## What the MVP includes
@@ -83,9 +98,9 @@ The bridge does **not** copy business data into a new database. It translates in
 - **Tamper-evident audit**: append-only SQLite hash chain, with `verify-audit`.
 - **Cross-source query**: one SQLite federation connection with `ATTACH DATABASE`, demonstrating a governed join across CRM, ERP and Finance.
 - **Zero third-party runtime dependencies**: Python 3.11+ standard library only.
-- **Demo data and 16 unit tests** covering permission boundaries, masking, cross-source joins, MCP calls and audit tampering.
+- **Demo data and 18 unit tests** covering permission boundaries, masking, cross-source joins, MCP calls, audit tampering and host smoke paths.
 
-The MVP is deliberately small. It proves the mechanism, not the whole product.
+The MVP is deliberately small. It proves the mechanism, not the whole product. Multi-host, federation and partner-boundary work is on the roadmap, not in 0.1.
 
 ---
 
