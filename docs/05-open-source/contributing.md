@@ -38,6 +38,10 @@ python -m unittest discover -s tests -v
 
 完整规则见根目录 [GOVERNANCE.md](../../GOVERNANCE.md)。
 
+## 先看当前队列
+
+公开的贡献队列在 [贡献者路线图](contributor-roadmap.md)；每次只取一个条目，先开 issue/讨论确认边界。
+
 ## 适合新手的任务
 
 - Host 接入示例/文档。

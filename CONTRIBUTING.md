@@ -4,7 +4,7 @@ Thanks for helping. WorkbenchBridge is an early-stage open-source project; small
 
 ## Before you start
 
-- Read [README](README.md), [docs/02-architecture/architecture-overview.md](docs/02-architecture/architecture-overview.md) and [docs/05-open-source/governance.md](docs/05-open-source/governance.md).
+- Read [README](README.md), [AGENTS.md](AGENTS.md), [docs/01-product/product-definition.md](docs/01-product/product-definition.md), [docs/05-open-source/contributor-roadmap.md](docs/05-open-source/contributor-roadmap.md), [docs/02-architecture/architecture-overview.md](docs/02-architecture/architecture-overview.md) and [docs/05-open-source/governance.md](docs/05-open-source/governance.md).
 - Small fixes, docs, tests and connector examples: open a PR directly.
 - A larger feature or protocol change: open an issue/discussion first so we can agree on scope. Not every feature belongs in the open core.
 - For a security issue: **do not open a public issue**. See [SECURITY.md](SECURITY.md).
