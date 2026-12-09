@@ -96,9 +96,10 @@ The design is deliberately not tied to one host or one company org chart.
 - **Enterprise semantic manifest**: metric definitions, formulas, owners, periods, dimensions, source mappings, entity definitions.
 - **Server-side policy**: role clearance, region scope, field masking, row limits, explicit deny lists.
 - **Tamper-evident audit**: append-only SQLite hash chain, with `verify-audit`.
+- **Context Snapshot preview**: `snapshot` exports the semantic contract, policy roles, logical sources and audit anchor as portable JSON — no business rows, tokens or connector paths.
 - **Cross-source query**: one SQLite federation connection with `ATTACH DATABASE`, demonstrating a governed join across CRM, ERP and Finance.
 - **Zero third-party runtime dependencies**: Python 3.11+ standard library only.
-- **Demo data and 18 unit tests** covering permission boundaries, masking, cross-source joins, MCP calls, audit tampering and host smoke paths.
+- **Demo data and 20 unit tests** covering permission boundaries, masking, cross-source joins, MCP calls, audit tampering, snapshot leakage checks and host smoke paths.
 
 The MVP is deliberately small. It proves the mechanism, not the whole product. Multi-host, federation and partner-boundary work is on the roadmap, not in 0.1.
 
@@ -135,6 +136,15 @@ python -m workbenchbridge --config config/config.json call \
 ```
 
 Expected result: `east=315000`, `south=128000`, `north=190000`, unit `CNY`, with definition, sources and confidence.
+
+Export a non-data-bearing context snapshot for review or hand-off:
+
+```bash
+python -m workbenchbridge --config config/config.json snapshot \
+  --output context-snapshot.json
+```
+
+The snapshot contains the semantic contract, policy roles, logical source names/types and audit anchor. It is not a data export and contains no rows, user tokens or connector paths.
 
 ### Demo identities
 

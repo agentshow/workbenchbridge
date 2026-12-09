@@ -10,7 +10,7 @@ nav_order: 4
 
 ## 当前基线
 
-- 0.1 MVP：4 个 MCP tools、语义 Manifest、策略、SQLite 哈希链审计、SQLite 联邦演示、HTTP + stdio、18 项测试。
+- 0.1 MVP：4 个 MCP tools、语义 Manifest、策略、SQLite 哈希链审计、SQLite 联邦演示、HTTP + stdio、snapshot 预览、20 项测试。
 - 0.1 不支持 MCP `resources`/`prompts`，不支持多租户/伙伴边界/BU peering。
 - 产品定位已扩展为“企业 AI 互操作控制面”；但代码仍按 0.1 的边界推进。
 

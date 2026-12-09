@@ -11,6 +11,7 @@ from . import __version__
 from .config import AppConfig
 from .demo import seed
 from .server import BridgeService, run_server
+from .snapshot import build_snapshot
 from .stdio import run_stdio
 from .tools import ToolError
 
@@ -18,7 +19,7 @@ from .tools import ToolError
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="workbenchbridge",
-        description="Vendor-neutral context bridge for AI workbench deployment.",
+        description="Vendor-neutral interoperability control plane for enterprise AI systems.",
     )
     parser.add_argument(
         "--config",
@@ -37,6 +38,16 @@ def build_parser() -> argparse.ArgumentParser:
     seed_parser.add_argument("--root", default=None, help="Project root (default: auto)")
 
     sub.add_parser("verify-audit", help="Verify the audit hash chain")
+
+    snapshot_parser = sub.add_parser(
+        "snapshot",
+        help="Export a non-data-bearing context snapshot (semantic contract, policy roles, sources, audit anchor)",
+    )
+    snapshot_parser.add_argument(
+        "--output",
+        default=None,
+        help="Write JSON to this path (default: print to stdout)",
+    )
 
     call_parser = sub.add_parser("call", help="Call one MCP tool locally")
     call_parser.add_argument("--tool", required=True)
@@ -75,6 +86,23 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps(service.audit.verify(), ensure_ascii=False, indent=2))
         finally:
             service.close()
+        return 0
+
+    if args.command == "snapshot":
+        service = BridgeService.from_config(config)
+        try:
+            payload = build_snapshot(
+                config, service.manifest, service.policy, service.audit
+            )
+        finally:
+            service.close()
+        rendered = json.dumps(payload, ensure_ascii=False, indent=2)
+        if args.output:
+            target = Path(args.output).expanduser()
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(rendered + "\n", encoding="utf-8")
+        else:
+            print(rendered)
         return 0
 
     if args.command == "call":

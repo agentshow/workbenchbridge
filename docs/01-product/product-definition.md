@@ -81,13 +81,14 @@ WorkbenchBridge 把“连接”与“治理”拆开：连接可以多、可以�
 - 角色/区域/密级/脱敏/行数/拒绝名单。
 - SQLite 哈希链审计。
 - SQLite 联邦连接器（ATTACH DATABASE 演示）。
-- 演示数据、18 项测试、Docker。
+- `snapshot` 命令：导出不含业务行、令牌和连接器路径的 Context Snapshot（语义契约、策略角色、逻辑源、审计锚点）。
+- 演示数据、20 项测试、Docker。
 
 > 0.1 是“单桥可信”的证明，不是多 Host Registry、伙伴租户或 BU peering 的完成态。
 
 ## 0.2+ 扩展方向
 
-- 0.2：`AGENTS.md`、Context Snapshot 导入导出、MCP resources/prompts 最小集、Host & Agent Registry、伙伴租户/时限授权最小实现。
+- 0.2：`AGENTS.md`、MCP resources/prompts 最小集、Host & Agent Registry、伙伴租户/时限授权最小实现、Context Snapshot 签名与差异对比。
 - 0.3：OIDC、Token Exchange、策略版本/审批/回滚、BU peering、联邦语义映射、双记账。
 - 0.4：审计导出/保留、HA、连接器一致性测试、升级/回滚演练。
 - 1.0：安全评审、SBOM/签名镜像、3+ Host 兼容矩阵、私有云/气隙/伙伴边界参考部署。
