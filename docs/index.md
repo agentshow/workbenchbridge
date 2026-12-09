@@ -28,4 +28,4 @@ WorkbenchBridge 是**企业上下文契约层 + 轻运行时**，不是数据库
 
 ## 当前状态
 
-0.1 MVP：4 个 MCP 工具、SQLite 演示连接器、服务端权限、哈希链审计、HTTP + stdio 传输、18 项测试。多 Host Registry、伙伴租户和 BU peering 属于路线图能力，不在 0.1 中。生产使用前必须完成[生产检查表](04-deployment/production-checklist.md)。
+0.1 MVP：4 个 MCP 工具、SQLite 演示连接器、服务端权限、哈希链审计、HTTP + stdio 传输、snapshot 预览、20 项测试。多 Host Registry、伙伴租户和 BU peering 属于路线图能力，不在 0.1 中。生产使用前必须完成[生产检查表](04-deployment/production-checklist.md)。

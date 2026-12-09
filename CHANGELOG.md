@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented here.
 
+## [Unreleased]
+
+### Added
+
+- `workbenchbridge snapshot` — export a non-data-bearing Context Snapshot containing the semantic contract, policy roles, logical sources and audit anchor. No rows, tokens or connector paths are included.
+- Unit tests that fail if snapshot output contains demo customer data, demo tokens or connector paths.
+
+### Changed
+
+- README, product definition and reference docs describe the multi-workbench, multi-business-unit and partner-boundary positioning.
+- Test suite count corrected to 20 tests.
+
 ## [0.1.0] — 2026-12-08
 
 ### Added

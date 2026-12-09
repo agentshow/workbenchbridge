@@ -31,7 +31,7 @@ Workbenches are easy to demo and hard to deploy. WorkbenchBridge sits between th
 
 ## Status
 
-0.1 MVP: four MCP tools, a SQLite federation demo, server-side policy, hash-chain audit, HTTP and stdio transports, 18 tests. Read the [production checklist](../04-deployment/production-checklist.md) before using real data.
+0.1 MVP: four MCP tools, a SQLite federation demo, server-side policy, hash-chain audit, HTTP and stdio transports, a non-data-bearing snapshot export, and 20 tests. Read the [production checklist](../04-deployment/production-checklist.md) before using real data.
 
 ## Chinese docs
 
