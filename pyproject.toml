@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "workbenchbridge"
-version = "0.1.0"
+version = "0.1.1"
 description = "An enterprise AI interoperability control plane with one governed MCP boundary."
 readme = "README.md"
 requires-python = ">=3.11"
