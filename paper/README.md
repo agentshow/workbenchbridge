@@ -5,7 +5,7 @@
 **Report ID:** WB-TR-2026-01  
 **Version:** 0.1.1  
 **Date:** December 2026  
-**Status:** Preprint-style technical report. Not peer reviewed. No DOI assigned yet.
+**Status:** Preprint-style technical report. Not peer reviewed. No DOI assigned yet; arXiv is intentionally deferred. Zenodo DOI planned.
 
 ## Files
 
@@ -46,8 +46,8 @@ explicitly and does not claim zero data egress.
 
 ## Publication path
 
-1. **Now:** GitHub repository (this folder) with PDF and LaTeX; citable
-   record on arXiv (cs.SE) and Zenodo (DOI).
+1. **Now:** GitHub repository (this folder) with PDF and LaTeX; Zenodo
+   archival record with a DOI. arXiv is not pursued for this version.
 2. **After 2-3 real pilots with quantitative data:** peer-reviewed industry
    experience paper for IEEE Software, IEEE EDOC industry track, or PVLDB
    Industrial Track, depending on whether the contribution is framed as
@@ -96,12 +96,12 @@ Until a DOI is assigned, cite the repository technical report:
 }
 ```
 
-After the arXiv/Zenodo deposit, replace the `url` field with the assigned
-DOI or arXiv identifier. Do not describe the Zenodo DOI as peer review.
+After the Zenodo deposit, replace the `url` field with the assigned DOI URL.
+Do not describe the Zenodo DOI as peer review.
 
 ## License
 
 The repository source code is Apache-2.0. The report text is
 Copyright 2026 Forrest Yue. A redistribution license for the report will be
-selected at the arXiv/Zenodo deposit; do not assume a text license from the
-code license.
+selected at the Zenodo deposit; do not assume a text license from the code
+license.
