@@ -51,8 +51,9 @@ English
 
 **Abstract**
 
-Use the abstract in `workbenchbridge-technical-report.pdf`. For a plain-text
-field, paste the same text without LaTeX commands.
+Enterprises increasingly run several AI workbenches, assistants, and partner agents against the same business context. Each host tends to build its own connectors, metric definitions, permission checks, and audit trail, producing an H x S integration problem between hosts and sources. The Model Context Protocol (MCP) standardizes how a host discovers and calls tools, but it does not define an enterprise-owned semantic contract, a data-access policy, or an auditable evidence chain. This report presents WorkbenchBridge, an open-source 0.1 prototype that treats a versioned, enterprise-owned context contract as the unit of interoperability. The contract covers business semantics, entity definitions, source bindings, role/region/clearance policy, audit expectations, and lifecycle ownership. A lightweight runtime exposes four governed MCP tools, renders SQL only from an approved manifest, enforces data-access policy at the point of query, and appends every call to a SHA-256 hash chain. It exports a portable context snapshot that contains contract metadata but no business rows, tokens, or connector paths.
+
+We evaluate the mechanism rather than production readiness. The 20-test suite passes in full; a cross-source metric returns the expected regional values; role, region, field-mask, deny-list, and confidential-document scenarios behave as specified. On a deterministic four-source demo, in-process tool p95 latency ranges from 3.6 to 4.4 ms, localhost HTTP MCP p95 is 6.0 ms, audit verification of 880 events takes 12.8 ms, and the snapshot is 2,967 bytes with no row, token, path, or SQL leakage detected by the tests. These numbers are mechanism-level and deliberately bounded: the prototype uses demo bearer tokens, SQLite federation, a single process, and no real enterprise pilots. The report articulates the design invariants, the evidence the prototype actually provides, and the work required before a peer-reviewed industry experience paper or a production deployment can be justified.
 
 **Keywords**
 
