@@ -1,5 +1,5 @@
 title: WorkbenchBridge
-description: The vendor-neutral context bridge for AI workbench deployment.
+description: Enterprise context contract layer with a lightweight runtime, exposing one governed MCP boundary for multiple AI workbenches, business units and partner agents.
 remote_theme: just-the-docs/just-the-docs@v0.10.0
 plugins:
   - jekyll-remote-theme
