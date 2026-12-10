@@ -7,6 +7,7 @@ All notable changes to this project will be documented here.
 ### Changed
 
 - Technical report v0.1.2: editorial review, explicit representative use cases, clearer enterprise/product value framing, and Zenodo-only archival plan. The report remains 20 pages and is not peer reviewed.
+- Published the technical report on Zenodo: DOI `10.5281/zenodo.25041419` (concept DOI `10.5281/zenodo.25041418`). Report text CC BY 4.0; code Apache-2.0.
 
 ## [0.1.1] — 2026-12-09
 

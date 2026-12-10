@@ -5,6 +5,8 @@ technical report (`WB-TR-2026-01`, version 0.1.2). arXiv is intentionally not
 pursued. Zenodo provides a DOI and a citable record; it does not provide peer
 review.
 
+**Published record:** [10.5281/zenodo.25041419](https://doi.org/10.5281/zenodo.25041419) (version 0.1.2, 2026-12-10).
+
 ## Why Zenodo only
 
 Zenodo accepts research outputs such as publications, reports, preprints, data,
@@ -41,7 +43,7 @@ English
 
 **Resource type**
 
-`Publication` -> `Preprint` (use `Report` if the form offers it).
+`Publication` -> `Report` (the deposited v0.1.2 record uses `Report`).
 
 **License (confirmed by author)**
 
@@ -99,7 +101,7 @@ Recommended identity design:
   repository and future software releases.
 - Display name: `Forrest Yue`.
 - Affiliation: `WorkbenchBridge Project` (confirmed by author).
-- Email: `yueforrest@gmail.com` (confirmed by author; verify it before uploading).
+- Email: `forrestyue@126.com` (GitHub primary email; confirmed by author).
 - ORCID: optional but useful for author disambiguation; link it in the Zenodo
   profile if you have one.
 - Enable two-factor authentication on GitHub or ORCID. Zenodo local accounts
@@ -113,10 +115,9 @@ provide one. Do not use an email you cannot access.
 Official page: [Create new upload](https://help.zenodo.org/docs/deposit/create-new-upload/).
 
 1. Sign in and click **New upload**.
-2. Upload `paper/workbenchbridge-technical-report.pdf`. Optionally upload a
-   ZIP with the LaTeX source and figures so the record is reproducible.
-3. Fill the metadata above. Select `Publication` and the closest subtype
-   (`Preprint` or `Report`).
+2. Upload `paper/workbenchbridge-technical-report.pdf` and
+   `paper/workbenchbridge-technical-report.tex` so the record is reproducible.
+3. Fill the metadata above. Select `Publication` and `Report`.
 4. Optional: click **Reserve DOI** before publishing if you want to print the
    DOI in the PDF. If you reserve it, recompile the PDF with the DOI, then
    upload the updated file before publishing. If you skip this step, Zenodo
@@ -142,7 +143,7 @@ Official page: [Linking accounts](https://help.zenodo.org/docs/profile/linking-a
 
 **Can do after you sign in and authorize the browser session:**
 
-- Fill the deposit form, upload the PDF/source ZIP, and reserve a DOI.
+- Fill the deposit form, upload the PDF and LaTeX source, and reserve a DOI.
 - Check the preview and metadata against this guide.
 - Update `CITATION.cff`, `paper/README.md`, the root README, and GitHub release
   notes with the DOI.
@@ -154,25 +155,28 @@ Official page: [Linking accounts](https://help.zenodo.org/docs/profile/linking-a
   email.
 - Handle your password or two-factor authentication.
 - Choose your legal name, affiliation, or license without your confirmation.
-- Click the final **Publish** button as a substitute for your legal acceptance.
+- Publish without explicit author confirmation. The v0.1.2 Publish action was
+  explicitly authorized by the author in the deposit session.
 
-## Deposit readiness
+## Deposit status (published)
 
-- Account email: `yueforrest@gmail.com` (confirmed).
+- Record: [10.5281/zenodo.25041419](https://doi.org/10.5281/zenodo.25041419)
+- Concept DOI (all versions): [10.5281/zenodo.25041418](https://doi.org/10.5281/zenodo.25041418)
+- Account email: `forrestyue@126.com` (GitHub primary email; confirmed).
 - Creator and affiliation: `Yue, Forrest` / `WorkbenchBridge Project` (confirmed).
 - Report license: CC BY 4.0 (confirmed); code remains Apache-2.0.
-- Resource type: `Publication` -> `Preprint` (or `Report` if offered).
+- Resource type: `Publication` -> `Report`.
 - Version: 0.1.2; 20 pages; English.
-- DOI status: not assigned yet.
-- Remaining action: the author must sign in with GitHub, verify the email, and
-  approve the final Publish action. Alisa can then complete the form and upload.
+- Files: report PDF (261,946 bytes) and LaTeX source (61,432 bytes).
+- Published: 2026-12-10.
+- Remaining action: none for v0.1.2. Create a new version for later report changes.
 
-## After publication
+## Post-publication checklist
 
-- Add `doi: 10.5281/zenodo.<id>` to `CITATION.cff`.
-- Replace the repository URL in the BibTeX entry with the DOI URL.
-- Add a DOI badge or link to `paper/README.md` and the root README.
-- Keep the GitHub `paper/` folder as the source of truth; use the Zenodo DOI
+- [x] Add `doi: 10.5281/zenodo.25041419` to `CITATION.cff`.
+- [x] Replace the repository URL in the BibTeX entry with the DOI URL.
+- [x] Add a DOI badge or link to `paper/README.md` and the root README.
+- [x] Keep the GitHub `paper/` folder as the source of truth; use the Zenodo DOI
   for citation and archival priority.
-- For a later peer-reviewed paper, write a new paper with pilot data; do not
+- [ ] For a later peer-reviewed paper, write a new paper with pilot data; do not
   present the Zenodo DOI as a journal DOI or as peer review.

@@ -5,7 +5,7 @@
 **Report ID:** WB-TR-2026-01  
 **Version:** 0.1.2  
 **Date:** December 2026  
-**Status:** Preprint-style technical report. Not peer reviewed. No DOI assigned yet; arXiv is not pursued. Zenodo DOI planned.
+**Status:** Preprint-style technical report. Not peer reviewed. Published on Zenodo: **DOI [10.5281/zenodo.25041419](https://doi.org/10.5281/zenodo.25041419)**. arXiv is not pursued.
 
 ## Files
 
@@ -47,7 +47,8 @@ explicitly and does not claim zero data egress.
 ## Publication path
 
 1. **Now:** GitHub repository (this folder) with PDF and LaTeX; Zenodo
-   archival record with a DOI. arXiv is not pursued for this version.
+   archival record with DOI [10.5281/zenodo.25041419](https://doi.org/10.5281/zenodo.25041419).
+   arXiv is not pursued for this version.
 2. **After 2-3 real pilots with quantitative data:** peer-reviewed industry
    experience paper for IEEE Software, IEEE EDOC industry track, or PVLDB
    Industrial Track, depending on whether the contribution is framed as
@@ -81,7 +82,7 @@ capacity planning inputs.
 
 ## How to cite
 
-Until a DOI is assigned, cite the repository technical report:
+Cite the Zenodo archival record:
 
 ```bibtex
 @techreport{yue2026workbenchbridge,
@@ -92,12 +93,12 @@ Until a DOI is assigned, cite the repository technical report:
   number      = {WB-TR-2026-01},
   year        = {2026},
   month       = {December},
-  url         = {https://github.com/agentshow/workbenchbridge/tree/main/paper}
+  doi         = {10.5281/zenodo.25041419},
+  url         = {https://doi.org/10.5281/zenodo.25041419}
 }
 ```
 
-After the Zenodo deposit, replace the `url` field with the assigned DOI URL.
-Do not describe the Zenodo DOI as peer review.
+The DOI identifies the archived version. It does not imply peer review.
 
 ## License
 

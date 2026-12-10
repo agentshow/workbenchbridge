@@ -10,7 +10,8 @@ version: "0.1.2"
 license: "CC-BY-4.0"
 date-released: "2026-12-10"
 repository-code: "https://github.com/agentshow/workbenchbridge"
-url: "https://github.com/agentshow/workbenchbridge/tree/main/paper"
+doi: "10.5281/zenodo.25041419"
+url: "https://doi.org/10.5281/zenodo.25041419"
 abstract: >-
   WorkbenchBridge is an open-source 0.1 prototype of an enterprise-owned
   context contract layer for AI workbenches. It treats semantics, entity

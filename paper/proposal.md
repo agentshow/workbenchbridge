@@ -34,5 +34,5 @@ Enterprise AI platform architects, MCP implementers, CIO/security and compliance
 
 ## Publication path
 
-- **Now:** technical report and PDF in the GitHub repository, with a citable record on Zenodo (DOI). arXiv is not pursued.
+- **Now:** technical report and PDF in the GitHub repository, with a citable record on Zenodo (DOI [10.5281/zenodo.25041419](https://doi.org/10.5281/zenodo.25041419)). arXiv is not pursued.
 - **After 2-3 pilots with quantitative data:** a peer-reviewed industry experience paper for IEEE Software, IEEE EDOC industry track, or PVLDB Industrial Track, depending on whether the contribution is framed as software engineering, enterprise computing, or data federation.
