@@ -1,7 +1,7 @@
 # Zenodo deposit guide: WorkbenchBridge Technical Report
 
 This guide covers the **Zenodo-only** archival route for the WorkbenchBridge
-technical report (`WB-TR-2026-01`, version 0.1.1). arXiv is intentionally not
+technical report (`WB-TR-2026-01`, version 0.1.2). arXiv is intentionally not
 pursued. Zenodo provides a DOI and a citable record; it does not provide peer
 review.
 
@@ -29,7 +29,7 @@ WB-TR-2026-01
 
 **Version**
 
-0.1.1
+0.1.2
 
 **Publication date**
 
@@ -87,7 +87,7 @@ paper or a production deployment can be justified.
 
 - GitHub repository: https://github.com/agentshow/workbenchbridge
 - GitHub report folder: https://github.com/agentshow/workbenchbridge/tree/main/paper
-- GitHub release: https://github.com/agentshow/workbenchbridge/releases/tag/paper-v0.1.1
+- GitHub release: https://github.com/agentshow/workbenchbridge/releases/tag/paper-v0.1.2
 
 ## Account setup
 

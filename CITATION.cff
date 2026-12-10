@@ -6,7 +6,7 @@ authors:
   - family-names: "Yue"
     given-names: "Forrest"
     affiliation: "WorkbenchBridge Project"
-version: "0.1.1"
+version: "0.1.2"
 date-released: "2026-12-10"
 repository-code: "https://github.com/agentshow/workbenchbridge"
 url: "https://github.com/agentshow/workbenchbridge/tree/main/paper"

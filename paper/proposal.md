@@ -3,7 +3,7 @@
 **Title:** WorkbenchBridge: A Governed Context Contract Layer for Enterprise AI Workbenches
 
 **Author:** Forrest Yue, WorkbenchBridge Project  
-**Version:** 0.1.1  
+**Version:** 0.1.2  
 **Date:** December 2026  
 **Document type:** Technical report proposal (not peer reviewed)
 
@@ -34,5 +34,5 @@ Enterprise AI platform architects, MCP implementers, CIO/security and compliance
 
 ## Publication path
 
-- **Now:** technical report and PDF in the GitHub repository, with a citable record on arXiv (cs.SE) and Zenodo (DOI).
+- **Now:** technical report and PDF in the GitHub repository, with a citable record on Zenodo (DOI). arXiv is not pursued.
 - **After 2-3 pilots with quantitative data:** a peer-reviewed industry experience paper for IEEE Software, IEEE EDOC industry track, or PVLDB Industrial Track, depending on whether the contribution is framed as software engineering, enterprise computing, or data federation.

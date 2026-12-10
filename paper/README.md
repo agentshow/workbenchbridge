@@ -3,9 +3,9 @@
 **Title:** WorkbenchBridge: A Governed Context Contract Layer for Enterprise AI Workbenches  
 **Author:** Forrest Yue, WorkbenchBridge Project  
 **Report ID:** WB-TR-2026-01  
-**Version:** 0.1.1  
+**Version:** 0.1.2  
 **Date:** December 2026  
-**Status:** Preprint-style technical report. Not peer reviewed. No DOI assigned yet; arXiv is intentionally deferred. Zenodo DOI planned.
+**Status:** Preprint-style technical report. Not peer reviewed. No DOI assigned yet; arXiv is not pursued. Zenodo DOI planned.
 
 ## Files
 

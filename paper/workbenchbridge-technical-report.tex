@@ -56,7 +56,7 @@
 \centering
 \vspace*{0.7cm}
 
-{\large\scshape Technical Report\par}
+{\large\bfseries TECHNICAL REPORT\par}
 \vspace{0.35cm}
 {\small WB-TR-2026-01\par}
 
@@ -72,7 +72,7 @@
 {\normalsize WorkbenchBridge Project\par}
 
 \vspace{1.0cm}
-{\normalsize Version 0.1.1\par}
+{\normalsize Version 0.1.2\par}
 {\normalsize December 2026\par}
 
 \vfill
@@ -971,16 +971,23 @@ document is filtered; an out-of-region customer is not found. The same call
 produces an audit event that can be verified later. These are modest
 mechanism claims, but they are the right first claims for a 0.1 artifact.
 
-\subsection{Where the enterprise value comes from}
+Representative scenarios include a sales copilot and a finance workbench
+sharing one metric definition under different permissions, a partner agent
+with a time-bound view, an auditor reconstructing a decision, and a source
+replacement that leaves the host surface unchanged. These are design
+scenarios, not validated deployments.
 
-The value proposition is not ``better answers'' in the abstract. It is
-substitution and evidence. If a second workbench can reuse the contract
-instead of rebuilding connectors and policies, the marginal integration
-cost falls. If a policy change is made once and enforced at the boundary,
-the chance of drift falls. If every call produces a verifiable event, the
-cost of reconstructing an access decision falls. If the bridge is
-private-deployable and does not copy business rows by default, the data
-movement surface is smaller than a central copy.
+\subsection{Enterprise and product value}
+
+The enterprise and product value is not ``better answers'' in the abstract.
+It is substitution and evidence. For a product team, the reusable asset is the
+contract and the evidence it produces, not another chat surface. If a second
+workbench can reuse the contract instead of rebuilding connectors and policies,
+the marginal integration cost falls. If a policy change is made once and
+enforced at the boundary, the chance of drift falls. If every call produces a
+verifiable event, the cost of reconstructing an access decision falls. If the
+bridge is private-deployable and does not copy business rows by default, the
+data movement surface is smaller than a central copy.
 
 These benefits are conditional. They grow with the number of hosts, business
 units, sources, and compliance constraints. They shrink when there is one
@@ -1021,7 +1028,7 @@ future work. The table is intentionally explicit; a technical report should
 make the distance to production visible.
 
 \begin{table}[t]
-\small
+\footnotesize
 \centering
 \caption{Known limitations and planned work.}
 \label{tab:limits}
