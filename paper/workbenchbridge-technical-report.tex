@@ -1,0 +1,1206 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}
+\usepackage[scaled=0.92]{helvet}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{microtype}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{setspace}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  citecolor=blue!55!black,
+  urlcolor=blue!55!black,
+  pdftitle={WorkbenchBridge: A Governed Context Contract Layer for Enterprise AI Workbenches},
+  pdfauthor={Forrest Yue},
+  pdfsubject={Technical Report WB-TR-2026-01},
+  pdfkeywords={enterprise AI, Model Context Protocol, context contract, semantic layer, data governance, auditability, private deployment}
+}
+\urlstyle{same}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.32em}
+\setstretch{0.98}
+
+\titleformat{\section}{\large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.5em}{}
+\titleformat{\subsubsection}{\normalsize\itshape}{\thesubsubsection}{0.5em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small WorkbenchBridge Technical Report}
+\fancyhead[R]{\small WB-TR-2026-01}
+\fancyfoot[C]{\small \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newcommand{\tool}[1]{\texttt{#1}}
+\newcommand{\term}[1]{\emph{#1}}
+
+\begin{document}
+
+\begin{titlepage}
+\thispagestyle{empty}
+\centering
+\vspace*{0.7cm}
+
+{\large\scshape Technical Report\par}
+\vspace{0.35cm}
+{\small WB-TR-2026-01\par}
+
+\vspace{1.25cm}
+{\LARGE\bfseries WorkbenchBridge:\par}
+\vspace{0.18cm}
+{\LARGE\bfseries A Governed Context Contract Layer\par}
+\vspace{0.18cm}
+{\LARGE\bfseries for Enterprise AI Workbenches\par}
+
+\vspace{1.0cm}
+{\large Forrest Yue\par}
+{\normalsize WorkbenchBridge Project\par}
+
+\vspace{1.0cm}
+{\normalsize Version 0.1.1\par}
+{\normalsize December 2026\par}
+
+\vfill
+\begin{minipage}{0.86\linewidth}
+\small
+\textbf{Document status.} Preprint-style technical report. Not peer reviewed. This
+version is intended for open review, repository distribution, and archival
+deposit. It is not a product data sheet and does not claim production
+certification.
+
+\vspace{0.35em}
+\textbf{AI assistance disclosure.} Alisa, an AI maintainer, assisted with code
+inspection, drafting, figure preparation, and evaluation automation. The human
+author reviewed and approved all claims and is solely responsible for the
+content. Alisa is not an author.
+
+\vspace{0.35em}
+\textbf{Code and data.} The prototype and demo data are available at
+\url{https://github.com/agentshow/workbenchbridge}. The source code is
+Apache-2.0. The report describes the author's own open-source project; this
+affiliation is disclosed as a potential conflict of interest.
+\end{minipage}
+
+\vspace{0.7cm}
+\end{titlepage}
+
+\begin{abstract}
+Enterprises increasingly run several AI workbenches, assistants, and partner
+agents against the same business context. Each host tends to build its own
+connectors, metric definitions, permission checks, and audit trail, producing an
+$H \times S$ integration problem between hosts and sources. The Model Context
+Protocol (MCP) standardizes how a host discovers and calls tools, but it does
+not define an enterprise-owned semantic contract, a data-access policy, or an
+auditable evidence chain. This report presents WorkbenchBridge, an open-source
+0.1 prototype that treats a versioned, enterprise-owned \term{context contract}
+as the unit of interoperability. The contract covers business semantics,
+entity definitions, source bindings, role/region/clearance policy, audit
+expectations, and lifecycle ownership. A lightweight runtime exposes four
+governed MCP tools, renders SQL only from an approved manifest, enforces
+data-access policy at the point of query, and appends every call to a SHA-256
+hash chain. It exports a portable context snapshot that contains contract
+metadata but no business rows, tokens, or connector paths.
+
+We evaluate the mechanism rather than production readiness. The 20-test suite
+passes in full; a cross-source metric returns the expected regional values;
+role, region, field-mask, deny-list, and confidential-document scenarios behave
+as specified. On a deterministic four-source demo, in-process tool p95 latency
+ranges from 3.6 to 4.4 ms, localhost HTTP MCP p95 is 6.0 ms, audit verification
+of 880 events takes 12.8 ms, and the snapshot is 2,967 bytes with no row, token,
+path, or SQL leakage detected by the tests. These numbers are mechanism-level
+and deliberately bounded: the prototype uses demo bearer tokens, SQLite
+federation, a single process, and no real enterprise pilots. The report
+articulates the design invariants, the evidence the prototype actually
+provides, and the work required before a peer-reviewed industry experience
+paper or a production deployment can be justified.
+\end{abstract}
+
+\vspace{0.2em}
+\noindent\textbf{Keywords:} enterprise AI; Model Context Protocol; context
+contract; semantic layer; data governance; auditability; private deployment.
+
+\newpage
+
+\section{Introduction}
+
+A large enterprise rarely has one AI workbench. It has a primary assistant for
+knowledge workers, a second for a business unit with different tools, a
+third-party agent used by a partner, and a growing set of departmental
+automations. All of them need the same kind of context: what ``net revenue''
+means, which customer belongs to which region, whether a document is
+confidential, which rows a sales user may see, and what evidence remains after
+an answer is produced. In practice, each host learns this context separately.
+
+The resulting problem is not merely technical duplication. It is a governance
+problem. Metric definitions drift across teams. A permission rule implemented
+in one host is absent in another. A partner agent receives a context payload
+that no enterprise owner can reconstruct. An auditor asks who accessed which
+source, under which role, and with what result; the answer is scattered across
+application logs. The enterprise does not lack data. It lacks a stable,
+reviewable boundary between business context and the hosts that consume it.
+
+The Model Context Protocol (MCP) is an important step toward interoperability.
+It defines a JSON-RPC interface for tool discovery and invocation, and it
+allows a host to connect to servers that expose tools, resources, and prompts
+\cite{mcp2025,anthropic2024}. MCP is intentionally a protocol, not an
+enterprise governance model. It does not prescribe how a metric is defined,
+which user may see which region, how a result is masked, or how an access
+decision is evidenced after the fact. A tool call can be perfectly
+protocol-conformant while carrying no shared meaning and leaving no audit trail.
+
+This report asks whether a small, enterprise-owned \term{context contract}
+can fill that gap. The contract is not a database schema and not a new
+warehouse. It is a versioned agreement over five things: (i) the business
+vocabulary and metric/entity definitions; (ii) the mapping from that vocabulary
+to source systems; (iii) the identities, roles, and access rules that apply at
+the point of data access; (iv) the audit evidence every call must produce; and
+(v) the owner, version, and lifecycle of each element. A runtime enforces the
+contract at the MCP boundary. The design intent is that a host can be replaced,
+a source can be added, or a partner can be introduced without rebuilding every
+point-to-point integration.
+
+\subsection{Research questions}
+
+The report is organized around three questions:
+
+\begin{description}[leftmargin=1.4em,style=nextline,itemsep=0.15em]
+\item[RQ1.] Can a context contract become the stable unit of interoperability
+between multiple AI workbenches and heterogeneous enterprise sources?
+\item[RQ2.] Can a lightweight runtime enforce that contract at the point of
+data access without copying business rows into a new repository or letting the
+model write SQL?
+\item[RQ3.] What can a 0.1 prototype demonstrate about correctness, latency,
+auditability, and deployment simplicity, and what remains unproven without
+real enterprise pilots?
+\end{description}
+
+\subsection{Contributions}
+
+The report makes four contributions. \textbf{C1} is a contract abstraction:
+a formal description of the context contract, its dimensions, and six
+governance invariants. \textbf{C2} is a runtime: an MCP-native implementation
+with four tools, HTTP and stdio transports, a manifest-driven query planner,
+role/region/clearance/field/row policy, and a hash-chained audit log. \textbf{C3}
+is an evidence model: a context snapshot that is portable enough for review and
+handoff but contains no business rows, credentials, connector paths, or SQL.
+\textbf{C4} is an evaluation: a reproducible 20-test suite, policy scenarios,
+microbenchmarks, audit-verification measurements, and a documented threat and
+limitation analysis. The evaluation is mechanism-level; it is not a
+production benchmark or a user study.
+
+\subsection{Scope and non-goals}
+
+WorkbenchBridge 0.1 is a prototype, not a certified product. It uses demo
+bearer tokens, SQLite federation, a single-process server, and a small
+deterministic demo. It does not yet include OIDC/SAML, SCIM, source-system
+token exchange, production connectors, multi-tenancy, partner federation,
+high availability, WORM storage, a policy authoring UI, or a formal security
+audit. It is also not a data warehouse, an ETL system, an agent runtime, a
+model router, or a general API gateway. The report states these boundaries
+explicitly because the value of a systems report depends on not overstating
+what the artifact proves.
+
+The intended readers are enterprise AI platform architects, MCP implementers,
+CIO/security and compliance teams, AI workbench vendors, and applied systems
+researchers working on enterprise interoperability and governed context. The
+report is written to be reviewable by both engineering and governance
+stakeholders: the architecture and evaluation sections are technical; the
+contract and limitations sections are written for readers who will ask what
+the system does \emph{not} guarantee.
+
+\section{The Enterprise Context Problem}
+
+\subsection{Context is plural, permissioned, and versioned}
+
+We use \term{context} to mean the minimum, task-relevant, permission-filtered
+set of definitions and values a workbench needs to answer a business question.
+Context includes semantics (``what does net revenue mean?''), entities
+(``which customer is this?''), evidence (``which document supports this
+policy?''), and provenance (``which source and period produced this number?'').
+It is not the entire warehouse and it is not a prompt. It is a governed
+projection of enterprise knowledge.
+
+Three properties make context hard. First, it is \emph{plural}: different
+workbenches need different slices, and different business units may use
+different definitions. Second, it is \emph{permissioned}: the same question
+may have a different answer, or no answer, depending on the user's role,
+region, clearance, and field-level rights. Third, it is \emph{versioned}:
+definitions, source schemas, and policies change. A context layer that cannot
+represent version and ownership will drift.
+
+\subsection{The integration matrix}
+
+Let $H$ be the number of hosts that need enterprise context and $S$ the
+number of source systems. Direct integration requires up to $H \times S$
+relationships, each with its own connector, credential, mapping, and policy
+implementation. A shared boundary changes the topology to roughly $H + S$:
+each host speaks one protocol to the boundary, and the boundary owns one
+connector per source. Figure~\ref{fig:integration} illustrates the difference
+for four hosts and four sources. The arithmetic is simple; the governance
+consequence is larger. With direct integration, a policy change must be
+replicated in every host. With a shared contract, the policy is changed once,
+reviewed once, and enforced at one point.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/fig1-integration.pdf}
+\caption{Direct host-to-source integration versus a shared context contract.
+The figure is topological, not a claim about any specific enterprise. The
+shared boundary reduces the number of relationships but adds a component that
+must itself be governed, deployed, and audited.}
+\label{fig:integration}
+\end{figure}
+
+The reduction is not free. A shared boundary becomes a high-value target and a
+potential bottleneck. It must be private-deployable, auditable, and narrow
+enough that it does not become a new ``god service.'' That is why the 0.1
+prototype exposes only four tools and deliberately avoids becoming a general
+query API or a data copy.
+
+\subsection{Why MCP alone is not enough}
+
+MCP provides a common invocation surface. A host can call \tool{tools/list},
+discover a tool's input schema, and invoke \tool{tools/call} with JSON
+arguments \cite{mcp2025}. This solves a real problem: without a common protocol,
+every host-tool pair is a bespoke integration. But protocol conformance is not
+enterprise conformance. MCP does not answer the following questions:
+
+\begin{itemize}[leftmargin=1.4em,itemsep=0.15em]
+\item Which business definition is authoritative, who owns it, and which
+version was used?
+\item Which user is calling, under which role and region, and with which
+clearance?
+\item May the result include this field, this row, or this document?
+\item What evidence remains after the call, and can it be verified later?
+\item Can the same contract be used by a second host without re-implementing
+the answers?
+\end{itemize}
+
+A tool server can add authentication and authorization, and many MCP gateways
+do. But adding a token check to a tool is not the same as owning an enterprise
+semantic contract. The gap is structural: the protocol standardizes transport
+and invocation, not the meaning and governance of the context being invoked.
+
+\subsection{Design requirements}
+
+Table~\ref{tab:requirements} states the requirements used to evaluate the
+prototype. They are intentionally modest: each requirement is something the
+0.1 artifact can demonstrate, at least on the demo, rather than an aspiration
+that cannot be tested.
+
+\begin{table}[t]
+\small
+\centering
+\caption{Design requirements and the evidence the 0.1 prototype provides.}
+\label{tab:requirements}
+\begin{tabularx}{\linewidth}{@{}p{0.18\linewidth}Xp{0.30\linewidth}@{}}
+\toprule
+\textbf{Requirement} & \textbf{Why it matters} & \textbf{0.1 evidence} \\
+\midrule
+R1. Protocol-neutral host boundary & Hosts should not need bespoke connectors & MCP JSON-RPC over HTTP \texttt{POST /mcp} and stdio; four tools \\
+R2. Enterprise-owned semantics & Definitions must be reviewable and versioned & Manifest with metric/entity definitions, owner, version, periods, sources \\
+R3. Policy at the data-access point & Host-side checks can be bypassed or inconsistent & Role, region, clearance, field mask, row limit, deny list; scenario tests \\
+R4. Data minimization & A bridge should not become a new copy of the warehouse & No business-row persistence; audit stores metadata and result hashes; snapshot is metadata-only \\
+R5. Verifiable audit evidence & Access decisions must be reconstructable & SHA-256 hash chain; allow, deny, and error events; verification endpoint \\
+R6. Lightweight private deployment & Security review and pilot setup must be feasible & 1,782 lines of Python; zero third-party runtime dependencies; single process; Docker \\
+R7. Extensibility without host rewrites & New hosts, sources, and partners should be addable & Manifest/config-driven tools and connectors; multi-host and partner isolation are future work \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Alternatives considered}
+
+Four alternatives are plausible, and each solves a different part of the
+problem.
+
+\paragraph{Direct MCP per host.} Each workbench runs its own MCP server and
+connectors. This is simple for one host and avoids a central component. It
+duplicates semantics, policy, and audit, and it scales as $H \times S$. It is
+the baseline the bridge is designed to replace, not a straw man: for a single
+team with two sources, it may be the right choice.
+
+\paragraph{Central warehouse or data copy.} Copying data into a governed
+warehouse can provide consistent semantics and fast queries. It also creates
+data movement, freshness, cost, and residency problems, and it may be
+impossible for sources that cannot be copied. The bridge does not prohibit a
+warehouse; it avoids making one mandatory for context access.
+
+\paragraph{Semantic layer only.} A semantic layer defines metrics and exposes
+a query API. It is valuable, but it typically assumes a warehouse-centric
+deployment and does not by itself provide an MCP tool boundary, user-level
+policy at the source, or an audit chain. The bridge borrows the semantic-layer
+idea and adds the governance boundary.
+
+\paragraph{Policy engine or API gateway only.} A policy engine such as Open
+Policy Agent can decide whether a request is allowed; an API gateway can
+authenticate, route, and rate-limit. Neither owns business definitions or
+query planning, and neither produces a context snapshot. The bridge uses a
+small in-process policy engine in 0.1 and leaves external policy engines as
+future work.
+
+The bridge is therefore a composition, not an invention of every part. Its
+novelty is the composition at the MCP boundary: a contract that is
+enterprise-owned, a runtime that is small enough to deploy privately, and
+evidence that is portable enough to review.
+
+\section{Related Work}
+
+\paragraph{Agent tool protocols.} MCP is the most directly relevant protocol.
+It defines tool discovery and invocation over JSON-RPC and supports multiple
+transports \cite{mcp2025}. The 2024 announcement framed MCP as a way to connect
+AI assistants to data and tools \cite{anthropic2024}. Our work is
+protocol-compatible but addresses a different layer: the contract and
+governance that determine what a tool call means and what it is allowed to
+return. MCP gateways and servers increasingly add authentication and
+authorization; those are necessary but not sufficient for semantic
+consistency, source binding, and evidence export.
+
+\paragraph{Semantic layers and metric definitions.} Commercial and open
+semantic layers, including dbt's Semantic Layer and Cube, define metrics,
+dimensions, and query interfaces so that different consumers share a
+definition \cite{dbt,cube}. They are typically warehouse-centric: the
+semantic model sits over modeled tables, and access control is often
+inherited from the warehouse or BI platform. WorkbenchBridge shares the goal
+of one definition but places the contract at an MCP boundary that can span
+multiple sources and hosts. It does not attempt to replace a full semantic
+modeling tool; the manifest is deliberately small.
+
+\paragraph{Data federation and virtualization.} Trino and Denodo are
+established systems for querying heterogeneous sources without copying
+everything into one store \cite{trino,denodo}. They solve query planning,
+connector breadth, and performance at scale. WorkbenchBridge 0.1 uses SQLite
+\texttt{ATTACH DATABASE} only as a demo federation mechanism
+\cite{sqliteattach}; production is expected to sit over connectors such as
+Trino, a warehouse, or source-native APIs. The contribution is not a new
+federation engine. It is the contract, policy, audit, and MCP surface above
+the engine. A useful production design is to make Trino one connector behind
+the bridge, not to reimplement Trino.
+
+\paragraph{Policy and access control.} Open Policy Agent (OPA) is a general
+policy decision engine \cite{opa}. NIST SP 800-207 describes zero-trust
+architecture principles, including policy enforcement points and continuous
+verification \cite{nistzt}. WorkbenchBridge implements a small, explicit policy
+model rather than a general policy language: role clearance, region scope,
+field masks, row limits, and deny lists. This is a deliberate 0.1 tradeoff.
+It is easier to review and test, but less expressive than OPA. Future work
+should support an external policy decision point while preserving the
+contract-level invariants.
+
+\paragraph{Enterprise integration and gateways.} Enterprise service buses and
+API gateways have long provided routing, transformation, authentication, and
+rate limiting. They are not AI-native: they do not expose business intent as
+MCP tools, and they do not typically produce a context snapshot or a per-call
+semantic audit. The bridge is closer to a narrow integration control plane
+than to a general ESB. It intentionally avoids transformation pipelines,
+message brokering, and orchestration.
+
+\paragraph{Design-science framing.} The work follows design-science
+methodology: it builds an artifact and evaluates it against explicit
+requirements \cite{hevner2004,peffers2007}. The evaluation is a technical
+demonstration, not a full design-science case study with organizational
+outcomes. That is appropriate for a 0.1 technical report, but it means the
+strongest claims are about mechanism behavior, not enterprise value.
+
+\paragraph{Systems papers with open artifacts.} Open-source systems such as
+Spark, Ray, Kafka, and Milvus have coupled peer-reviewed systems papers with
+public code and, in some cases, industrial-track follow-ups
+\cite{spark2012,ray2018,kafka2011,milvus2021}. WorkbenchBridge follows a
+similar sequence at a much smaller scale: a technical report and open
+prototype first, then a peer-reviewed industry experience paper after
+pilots. The comparison is about publication strategy, not architectural
+equivalence.
+
+\section{The Context Contract}
+
+\subsection{Definition}
+
+A context contract is a tuple
+\[
+C = (M, E, S, P, A, L),
+\]
+where $M$ is a set of governed metrics, $E$ a set of governed entities, $S$
+a set of source bindings, $P$ a policy model, $A$ an audit specification,
+and $L$ lifecycle metadata. The contract is owned by the enterprise, not by
+the workbench vendor. It is versioned and reviewable. It is not a database
+schema: it describes how business language maps to sources and how access to
+that mapping is governed.
+
+In the 0.1 implementation, $M$ and $E$ live in a JSON manifest, $P$ in a
+policy file plus a user file, $S$ in the connector configuration, $A$ in the
+audit log schema, and $L$ in the manifest/policy metadata. The split is
+implementation-specific; the contract abstraction is not. A future
+implementation could store the same contract in a database, a Git repository,
+or an enterprise catalog.
+
+\subsection{Contract dimensions}
+
+Table~\ref{tab:contract} summarizes the dimensions. The key design choice is
+that the contract carries \emph{definitions and governance}, not business
+rows. The manifest contains SQL for metrics, but it is enterprise-authored
+SQL, reviewed as part of the contract; the model never writes it.
+
+\begin{table}[t]
+\small
+\centering
+\caption{The context contract dimensions and their 0.1 representation.}
+\label{tab:contract}
+\begin{tabularx}{\linewidth}{@{}p{0.16\linewidth}Xp{0.34\linewidth}@{}}
+\toprule
+\textbf{Dimension} & \textbf{Representative fields} & \textbf{Purpose} \\
+\midrule
+Semantic ($M$) & metric key, name, description, formula, unit, owner, version, sensitivity, periods, dimensions, source list & One reviewable definition of a business number \\
+Entity ($E$) & entity type, identifier, fields, region column, sensitivity, mask fields, related records & A governed profile, not a raw table dump \\
+Source ($S$) & connector name, type, endpoint/path, read-only credential reference, timeout & Binds business language to a physical source \\
+Policy ($P$) & role, clearance, regions, max rows, mask fields, deny/allow metrics and entities & Makes access a property of the contract, not a host convention \\
+Audit ($A$) & event fields, hash chain, retention, export target & Makes every call reconstructable and tamper-evident \\
+Lifecycle ($L$) & owner, version, effective date, review state, deprecation/revocation & Keeps the contract from drifting silently \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Governance invariants}
+
+The prototype is evaluated against six invariants. They are stated as design
+commitments, not as formal proofs.
+
+\begin{description}[leftmargin=1.4em,style=nextline,itemsep=0.15em]
+\item[I1. Contract-first.] A data-access tool call must resolve to a
+manifest-declared metric or entity. The model may choose a tool and supply
+business filters, but it may not supply or synthesize SQL. If the manifest
+does not declare the intent, the call fails.
+\item[I2. Identity-bound.] Every data-access call carries a user identity
+(bearer token in 0.1). There is no anonymous data path. Unknown tokens are
+rejected before tool dispatch.
+\item[I3. Least privilege.] Access is constrained by role clearance, region
+scope, field masks, row limits, and explicit deny lists. A deny decision
+overrides an allow decision.
+\item[I4. Data minimization.] The bridge returns only the requested
+projection and the policy-permitted rows. It does not persist business rows
+by default. Audit records store event metadata and a result hash, not the
+result payload.
+\item[I5. Auditability.] Every call, including a denied or failed call, is
+appended to a hash chain. The chain can be verified without reading source
+data.
+\item[I6. Portability without leakage.] A context snapshot can be exported
+for review or handoff, but it contains no business rows, credentials,
+connector paths, or SQL. Policy role names and metric definitions may still
+be sensitive and should be reviewed before sharing.
+\end{description}
+
+\subsection{Policy algebra}
+
+The 0.1 policy model is intentionally small. Let
+\[
+L = \{\text{public} \prec \text{internal} \prec \text{confidential}
+\prec \text{restricted}\}
+\]
+be a clearance lattice. For a user $u$, tool intent $t$, and arguments $a$,
+the policy decision is
+\[
+D(u,t,a) = \langle \mathit{allow}, R, Mask, k, p \rangle,
+\]
+where $R$ is the allowed region set, $Mask$ the fields to mask, $k$ the row
+limit, and $p$ the policy identifier. The allow predicate is
+\[
+\mathit{allow} = \neg \mathit{deny}(u,t)
+\;\land\;
+\mathit{clearance}(\mathit{role}(u)) \geq \mathit{sensitivity}(t).
+\]
+If the predicate is false, the call is rejected before source execution. If
+it is true, the query planner injects the region predicate, the result
+processor applies masks and a row cap, and the audit log records the decision.
+The model is not a general ABAC language; it is a compact, testable core that
+can later be replaced by an external policy decision point.
+
+\subsection{Request lifecycle}
+
+Figure~\ref{fig:lifecycle} shows the lifecycle of a governed tool call. The
+important property is that policy is checked before source execution, and
+audit is written for both allow and deny paths. A denied call is not a
+silently dropped request; it is an event with a reason. This makes the
+negative path observable, which is often missing in tool integrations.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth]{figures/fig3-lifecycle.pdf}
+\caption{The governed request lifecycle. Steps 4 and 9 are the two
+differentiators from a plain MCP tool server: policy is enforced before
+source execution, and every outcome is appended to the audit chain.}
+\label{fig:lifecycle}
+\end{figure}
+
+\section{Runtime Architecture}
+
+\subsection{Overview}
+
+WorkbenchBridge is a single-process service. The northbound interface is
+MCP over HTTP or stdio; the southbound interface is a connector layer; the
+middle is a manifest, a policy engine, a query planner, and an audit log.
+Figure~\ref{fig:architecture} shows the components. The design is
+intentionally narrow: there is no message broker, no separate metadata
+service, and no control-plane database in 0.1.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/fig2-architecture.pdf}
+\caption{WorkbenchBridge 0.1 architecture. The MCP layer is transport-facing;
+the tool registry is intent-facing; the policy and query layers enforce the
+contract; the audit and snapshot layers produce evidence. The connector layer
+is the only component that touches source systems.}
+\label{fig:architecture}
+\end{figure}
+
+\subsection{MCP transport and protocol surface}
+
+The runtime implements a subset of MCP at protocol version
+\texttt{2025-06-18}. It supports \tool{initialize},
+\tool{notifications/initialized}, \tool{ping}, \tool{tools/list}, and
+\tool{tools/call}. HTTP clients use \texttt{POST /mcp}; stdio clients send
+newline-delimited JSON-RPC on stdin and receive JSON-RPC on stdout. Logs
+are written to stderr so that stdout remains protocol-clean.
+
+The implementation does not support MCP resources, prompts, sampling,
+elicitation, subscriptions, or OAuth authorization flows. Those are explicit
+0.1 non-goals. The server does expose \texttt{/health},
+\texttt{/admin/audit/verify}, \texttt{/admin/audit/events}, and
+\texttt{/admin/policy/simulate}; the admin endpoints are demo-grade and
+protected only by a shared admin token.
+
+\subsection{The four governed tools}
+
+Table~\ref{tab:tools} lists the tool surface. The small number is a design
+choice: each tool corresponds to a business intent that the contract can
+explain. A larger surface would increase the review burden and make it
+easier to smuggle raw data access through a generic query tool.
+
+\begin{table}[t]
+\small
+\centering
+\caption{The 0.1 MCP tool surface. All tools are policy-checked and audited.}
+\label{tab:tools}
+\begin{tabularx}{\linewidth}{@{}p{0.20\linewidth}Xp{0.34\linewidth}@{}}
+\toprule
+\textbf{Tool} & \textbf{Input} & \textbf{Output and governance} \\
+\midrule
+\tool{search\_context} & \texttt{query}, \texttt{limit} & Cited snippets from governed documents; region and sensitivity filtering; no raw document dump \\
+\tool{describe\_metric} & \texttt{metric\_name} & Definition, formula, owner, version, unit, periods, sources, policy scope \\
+\tool{query\_metric} & \texttt{metric\_name}, \texttt{dimensions}, \texttt{filters}, \texttt{limit} & Region-level metric rows; region injection, row cap, definition and provenance \\
+\tool{get\_entity\_profile} & \texttt{entity\_type}, \texttt{entity\_id} & Masked profile plus related records from another source; out-of-scope IDs return not found \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Query planning: the model never writes SQL}
+
+A metric entry in the manifest contains an enterprise-authored SQL template,
+a region column, a period map, a source list, and a definition. The template
+contains a region marker:
+\begin{verbatim}
+... WHERE o.order_date >= :start AND o.order_date < :end
+    AND o.status = 'confirmed' /*REGION_FILTER*/
+GROUP BY c.region ORDER BY c.region
+\end{verbatim}
+The query planner replaces the marker with a parameterized region predicate,
+adds a \texttt{LIMIT} if absent, and executes through the connector. The
+model's input is reduced to a metric name, a dimension list, a period, an
+optional region, and a limit. It cannot inject SQL, and it cannot choose an
+undeclared table. The planner also applies a second row filter after
+execution as defense in depth.
+
+This design has a cost: the manifest must be authored and reviewed, and
+adding a new metric requires a contract change rather than a free-form query.
+That is the intended tradeoff. A governed context layer should make
+definition changes visible, not hide them in prompts.
+
+\subsection{Policy enforcement}
+
+Authentication maps a bearer token to a user with a role, a region set, an
+optional row cap, and a token. The policy engine then evaluates clearance,
+explicit deny lists, region scope, field masks, and row limits. The result
+processor applies the mask and the cap. For entity profiles, the engine
+queries related records only after the main entity is found within the
+user's region; an out-of-scope identifier is returned as not found rather
+than as a permission error, which reduces identifier enumeration.
+
+The policy engine is not a replacement for source-system ACLs. It is an
+additional enforcement point at the bridge. Production deployments still
+need read-only source credentials, least-privilege service accounts, source
+ACL checks, network egress controls, and token exchange where the source
+supports it. The 0.1 policy model is deliberately simpler than OPA and
+should be treated as a testable core, not a general policy language.
+
+\subsection{Audit chain}
+
+Every tool call appends an event with the user id, role, tool name,
+arguments, decision, reason, source list, result count, result hash, timestamp,
+previous hash, and current hash. The chain is defined by
+\[
+h_0 = \text{GENESIS}, \qquad
+h_i = \mathrm{SHA256}\bigl(h_{i-1} \,\|\, \mathit{canonical}(E_i)\bigr),
+\]
+where $\mathit{canonical}$ is JSON with sorted keys and no insignificant
+whitespace. Verification recomputes the chain from the first event and
+reports the first broken event. A deletion or modification of an event
+breaks the chain at that point, as the tests demonstrate.
+
+Figure~\ref{fig:audit} illustrates the construction. The audit log stores
+\emph{metadata and a result hash}, not the result payload. This limits the
+blast radius of the log, but it also means the log cannot reconstruct the
+exact rows that were returned. That is a deliberate privacy tradeoff. A
+production design may need a configurable evidence mode that stores
+redacted result summaries under a separate retention policy.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/fig4-audit.pdf}
+\caption{The audit hash chain. Each event includes the previous hash; verification
+recomputes the chain. The scheme detects naive tampering and deletion but is
+not a WORM store and does not protect against an administrator who can rewrite
+the entire database and recompute the chain.}
+\label{fig:audit}
+\end{figure}
+
+\subsection{Context snapshot}
+
+The snapshot is a portable, non-data-bearing description of the contract.
+It contains the product name and version, generation time, manifest summary
+(metrics and entities), policy roles, logical source names and types, audit
+state (valid, checked count, last hash), and explicit boundary flags:
+\begin{verbatim}
+"boundaries": {
+  "raw_business_rows_included": false,
+  "credentials_included": false,
+  "connector_paths_included": false
+}
+\end{verbatim}
+The snapshot is intended for handoff and review: another team or agent can
+inspect what the bridge knows and how it is governed without receiving
+business rows, user tokens, or connector filesystem paths. It is not a
+backup, a data export, or a substitute for the manifest itself. The tests
+check that the demo snapshot does not contain a customer name, a demo token,
+the temporary project path, or the string \texttt{SELECT}.
+
+\subsection{Deployment shape}
+
+The development shape is a single process with SQLite demo databases. The
+enterprise shape is a private VPC or machine room deployment with the bridge
+behind an internal API gateway, read-only source connectors, an outbound
+allowlist, KMS/HSM-backed secrets, and an audit export to a SIEM or WORM
+store. The repository includes a Dockerfile and a compose file for the demo;
+these are not a production hardening guide. The production checklist
+document in the repository lists the missing controls.
+
+\subsection{Error semantics}
+
+The MCP layer returns JSON-RPC errors for protocol and authentication
+failures, and tool-level errors inside a successful JSON-RPC response with
+\texttt{isError=true}. The stable tool codes used by the prototype are:
+\texttt{-32001} unauthorized, \texttt{-32002} policy denied,
+\texttt{-32003} not found, \texttt{-32602} invalid request, and
+\texttt{-32603} source/policy/query failure. The distinction matters for
+hosts: an authentication failure should trigger a login flow; a policy denial
+should be shown as a governed refusal; a not-found may be a scope decision
+rather than a missing record.
+
+\section{Implementation}
+
+\subsection{Code structure}
+
+The 0.1 runtime is 1,782 lines of Python across the modules in
+Table~\ref{tab:modules}. The test suite is 372 lines. The implementation
+uses only the Python standard library at runtime; the build uses setuptools.
+
+\begin{table}[t]
+\small
+\centering
+\caption{Implementation modules and responsibilities.}
+\label{tab:modules}
+\begin{tabularx}{\linewidth}{@{}p{0.24\linewidth}X@{}}
+\toprule
+\textbf{Module} & \textbf{Responsibility} \\
+\midrule
+\texttt{config.py} & Load JSON configuration, resolve paths, register connectors \\
+\texttt{manifest.py} & Load and validate metrics/entities; enforce required keys and region marker \\
+\texttt{policy.py} & Authenticate users; evaluate clearance, region, masks, row caps, deny lists \\
+\texttt{audit.py} & SQLite-backed hash chain; append, recent, verify \\
+\texttt{query.py} & Search, describe, metric query, entity profile; region injection and masking \\
+\texttt{tools.py} & Four MCP tool schemas, dispatch, error mapping, audit recording \\
+\texttt{mcp.py} & JSON-RPC/MCP methods and response envelopes \\
+\texttt{server.py} & HTTP server, \texttt{/mcp}, health and admin endpoints \\
+\texttt{stdio.py} & Newline-delimited JSON-RPC over stdin/stdout \\
+\texttt{snapshot.py} & Metadata-only context snapshot \\
+\texttt{connectors/sqlite.py} & SQLite \texttt{ATTACH DATABASE} federation for the demo \\
+\texttt{demo.py} & Deterministic four-source demo data \\
+\texttt{cli.py} & \texttt{serve}, \texttt{stdio}, \texttt{seed-demo}, \texttt{verify-audit}, \texttt{snapshot}, \texttt{call}, \texttt{version} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Demo data and expected behavior}
+
+The demo creates four SQLite databases: CRM (5 customers), ERP (8 orders),
+finance (7 payments), and knowledge (4 documents). The documents cover revenue
+recognition, refunds, renewal, and supplier payment. The regions are east,
+south, and north. The expected net revenue for 2026 Q4 is 315,000 east,
+128,000 south, and 190,000 north, for a total of 633,000 CNY. These values
+are asserted by the tests; they are not manually transcribed from a
+spreadsheet.
+
+The demo is deliberately small and deterministic. It is adequate to test
+cross-source joins, region filtering, field masking, document sensitivity,
+and audit behavior. It is not adequate to estimate production throughput,
+concurrency, or cost. We treat the demo as a mechanism fixture, not a
+benchmark workload.
+
+\subsection{Why zero third-party runtime dependencies?}
+
+The runtime uses only the standard library. This choice reduces supply-chain
+surface, makes the security review smaller, and lets a reviewer run the
+prototype with a Python interpreter and no package installation. The cost is
+also real: there is no FastAPI, no Pydantic, no production ASGI server, and
+no ORM. JSON-RPC parsing, HTTP handling, and validation are manual. The
+choice is appropriate for a 0.1 review artifact; it is not a claim that a
+production service should avoid frameworks.
+
+\subsection{Security posture}
+
+The prototype implements several defensive choices: parameterized region
+filters, identifier validation for connector names, constant-time comparison
+for the admin token, no model-authored SQL, masking before return, row caps,
+and audit events for denied calls. It also has known weaknesses: demo bearer
+tokens, permissive CORS, no rate limiting, no OIDC/SAML, no source token
+exchange, no WORM audit storage, and admin endpoints without RBAC. The
+repository's threat model and production checklist discuss these gaps. The
+report does not claim that the prototype is secure for production.
+
+\subsection{Reproducibility}
+
+The repository is public at \url{https://github.com/agentshow/workbenchbridge}.
+The evaluation in this report was run against commit \texttt{412cc54} on
+CPython 3.12.11, Linux 6.6.95, two vCPUs. The key commands are
+\texttt{python -m unittest discover -s tests -v},
+\texttt{python -m workbenchbridge --config config/config.json seed-demo}, and
+\texttt{python paper/evaluation/benchmark.py}. The benchmark script and raw JSON
+results are in \texttt{paper/evaluation/}. The demo data is generated by
+\texttt{seed-demo}, so the fixture is reproducible without external services.
+
+\section{Evaluation}
+
+\subsection{Method}
+
+The evaluation asks whether the artifact implements the contract and whether
+the mechanism behaves as designed. It is not a production benchmark. We ran
+four kinds of checks:
+
+\begin{enumerate}[leftmargin=1.5em,itemsep=0.15em]
+\item \textbf{Functional tests.} The repository's 20 unit tests covering
+policy, query, MCP, audit, and snapshot behavior.
+\item \textbf{Scenario checks.} A finance user, a sales user restricted to
+east, an intern with a deny list, and a confidential document query.
+\item \textbf{Microbenchmarks.} In-process tool calls, localhost HTTP MCP
+calls, policy decisions, audit verification, and snapshot size.
+\item \textbf{Adversarial checks.} Tamper detection by modifying and deleting
+audit events; snapshot leakage checks for rows, tokens, paths, and SQL.
+\end{enumerate}
+
+The environment was a two-vCPU cloud VM with CPython 3.12.11 and local SQLite
+demo databases. The in-process benchmark performed 20 warm-up calls and 200
+measured calls per tool. The HTTP benchmark used a local server with per-request
+stderr logging disabled to isolate protocol cost. All numbers are from a
+single run and should be read as order-of-magnitude indicators, not capacity
+planning inputs.
+
+\subsection{Functional correctness}
+
+All 20 tests passed in 0.535 s in our run. Table~\ref{tab:functional} shows
+the governance scenarios and observed outcomes. The values are the actual
+demo values asserted by the tests. The last row is a negative-path test:
+the audit chain remains valid after both allowed and denied calls because
+denials are recorded.
+
+\begin{table}[t]
+\small
+\centering
+\caption{Functional and governance scenarios on the demo fixture.}
+\label{tab:functional}
+\begin{tabularx}{\linewidth}{@{}p{0.22\linewidth}Xp{0.28\linewidth}@{}}
+\toprule
+\textbf{Scenario} & \textbf{Expected} & \textbf{Observed} \\
+\midrule
+Finance queries net revenue & Three regions, all values visible & east 315,000; south 128,000; north 190,000; total 633,000 \\
+Sales queries net revenue & East only & One row: east 315,000 \\
+Intern queries net revenue & Explicit deny & Tool error \texttt{-32002} \\
+Sales reads customer C001 & Profile with masked email/phone & Email and phone are \texttt{***}; recent orders returned \\
+Sales reads customer C003 & Out of region & Tool error \texttt{-32003} \\
+Sales searches renewal & Confidential playbook filtered & Confidential document absent from results \\
+Mixed allow/deny calls & Audit chain valid & Verification returns valid, checked count matches \\
+Tamper with an audit event & Chain invalid at event & Verification reports the first broken event \\
+Delete a middle event & Chain invalid at next event & Verification reports the break \\
+Snapshot export & No rows, tokens, paths, SQL & Tests find none; size 2,967 bytes \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Latency}
+
+Table~\ref{tab:latency} reports in-process and HTTP latency. The in-process
+numbers include policy evaluation, query execution, result processing, and
+audit append. The HTTP numbers include JSON serialization, the local HTTP
+stack, and the same application work. The HTTP mean was 4.424 ms with a
+quiet handler; the p99 was 11.093 ms. We observed that per-request stderr
+logging can dominate local measurements, which is a reminder that application
+logging policy is part of the performance envelope.
+
+\begin{table}[t]
+\small
+\centering
+\caption{Latency on the deterministic demo (200 measured calls per row, after
+20 warm-up calls; milliseconds).}
+\label{tab:latency}
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Path} & \textbf{Mean} & \textbf{p50} & \textbf{p95} & \textbf{p99} \\
+\midrule
+\tool{query\_metric} (in-process) & 3.038 & 2.936 & 4.093 & 5.328 \\
+\tool{describe\_metric} (in-process) & 2.879 & 2.819 & 3.609 & 4.343 \\
+\tool{get\_entity\_profile} (in-process) & 3.049 & 2.861 & 4.442 & 5.625 \\
+\tool{search\_context} (in-process) & 3.039 & 2.972 & 4.032 & 4.578 \\
+HTTP MCP \tool{query\_metric} & 4.424 & 4.119 & 6.046 & 11.093 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+These numbers do not show that the bridge is fast at scale. They show that
+the governance path adds milliseconds, not seconds, on a small local fixture. A
+production evaluation must include real source latency, network hops,
+concurrency, connector pooling, and failure modes. A 3 ms in-process number
+would be misleading if a source query takes 300 ms; the bridge should be
+judged by the overhead it adds relative to the source, not by the absolute
+number.
+
+\subsection{Audit and snapshot cost}
+
+Table~\ref{tab:auditmetrics} reports audit and snapshot measurements. The
+audit verification of 880 events took 12.785 ms, or about 0.015 ms per event. A
+single policy decision took 1.129 microseconds in a tight loop. The snapshot
+was 2,967 bytes as pretty-printed JSON. These are small numbers, but the
+snapshot size will grow with the number of metrics, entities, and roles. The
+audit cost will grow linearly with the number of events; production retention
+and anchoring policy will determine whether that is acceptable.
+
+\begin{table}[t]
+\small
+\centering
+\caption{Audit, policy, and snapshot measurements.}
+\label{tab:auditmetrics}
+\begin{tabularx}{\linewidth}{@{}p{0.30\linewidth}X@{}}
+\toprule
+\textbf{Measurement} & \textbf{Result} \\
+\midrule
+Audit events checked & 880 \\
+Audit chain valid & Yes \\
+Audit verification time & 12.785 ms (0.015 ms/event) \\
+Policy decision (in-memory) & 1.129 $\mu$s \\
+Context snapshot (pretty JSON) & 2,967 bytes \\
+Snapshot leakage checks & No rows, tokens, paths, or SQL detected by tests \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{What the evaluation does not show}
+
+The evaluation does not show enterprise value, user adoption, cost savings,
+or production reliability. It does not compare the bridge against a direct
+MCP implementation, OPA, Trino, or a commercial semantic layer on a common
+workload. It does not test concurrent users, large source tables, network
+partitions, connector failures, or malicious connectors. It does not test
+OIDC/SAML, token exchange, multi-tenancy, or partner isolation, because those
+features do not exist in 0.1. These omissions are not minor; they define the
+next phase.
+
+\subsection{Threats to validity}
+
+\paragraph{Internal validity.} The demo is deterministic and small. The tests
+assert expected values, but those values were designed with the same fixture,
+so they do not constitute an independent oracle. The audit tamper tests are
+naive modifications and deletions; they do not model a privileged attacker
+who rewrites the database and recomputes the chain.
+
+\paragraph{External validity.} SQLite \texttt{ATTACH DATABASE} is local and
+in-memory; its latency is not representative of CRM, ERP, warehouse, or
+SaaS APIs. The four tools are a narrow surface; results may differ for
+document-heavy or high-cardinality queries. The policy model is small; a
+general ABAC policy could produce different conflicts and costs.
+
+\paragraph{Construct validity.} The report measures mechanism behavior, not
+enterprise outcomes. ``Audit verification time'' is not the same as
+``audit usefulness.'' ``Snapshot size'' is not the same as ``handoff quality.''
+The contract abstraction is assessed by design argument and tests, not by a
+controlled user study.
+
+\paragraph{Conclusion validity.} The latency numbers are from a single run
+on a shared cloud VM. They are order-of-magnitude indicators. The 20-test
+suite is a regression suite, not a security audit. The absence of a failing
+test is not evidence of production security.
+
+\section{Discussion}
+
+\subsection{What the prototype demonstrates}
+
+The prototype demonstrates that a small runtime can make the contract
+executable. A metric definition, a source binding, a policy rule, and an
+audit expectation can be expressed in one reviewable configuration and
+enforced at an MCP boundary. The model can ask for a business intent without
+writing SQL. A sales user sees east only; an intern is denied; a confidential
+document is filtered; an out-of-region customer is not found. The same call
+produces an audit event that can be verified later. These are modest
+mechanism claims, but they are the right first claims for a 0.1 artifact.
+
+\subsection{Where the enterprise value comes from}
+
+The value proposition is not ``better answers'' in the abstract. It is
+substitution and evidence. If a second workbench can reuse the contract
+instead of rebuilding connectors and policies, the marginal integration
+cost falls. If a policy change is made once and enforced at the boundary,
+the chance of drift falls. If every call produces a verifiable event, the
+cost of reconstructing an access decision falls. If the bridge is
+private-deployable and does not copy business rows by default, the data
+movement surface is smaller than a central copy.
+
+These benefits are conditional. They grow with the number of hosts, business
+units, sources, and compliance constraints. They shrink when there is one
+host and two sources, when the sources are already behind a single well-governed
+warehouse, or when the organization does not need cross-host consistency.
+The bridge is not a universal replacement for a warehouse, a semantic layer,
+or an API gateway. It is a narrow boundary for governed context.
+
+\subsection{When not to use the bridge}
+
+A single team with one workbench and a small number of sources may be better
+served by a direct MCP server. An organization that already has a strong
+warehouse-centric semantic layer and a single host may not need another
+component. A workload that requires heavy ETL, joins across billions of rows,
+or sub-second interactive queries at scale should use a federation engine or
+warehouse, with the bridge as a thin governance layer if needed. A
+deployment that cannot operate a private service, or that cannot review a
+policy model, should not add a bridge merely for architectural elegance.
+
+\subsection{Open questions}
+
+The report leaves four open questions. First, what is the right boundary
+between the contract and the host's own prompt/tool logic? The bridge
+assumes the host will use the returned context, but it cannot verify that
+the host's answer respects the definition. Second, how should policy
+conflicts be resolved when a host, a source, and a business unit have
+different rules? The 0.1 model uses deny-overrides and a single role, which
+is a starting point, not a general solution. Third, how should partner
+access be isolated without replicating the entire contract? Fourth, what
+evidence is sufficient for an auditor without storing the actual result
+payload? These are design questions for the next phase, and they require
+real pilots, not more demo tests.
+
+\section{Limitations and Future Work}
+
+Table~\ref{tab:limits} summarizes the main limitations and the corresponding
+future work. The table is intentionally explicit; a technical report should
+make the distance to production visible.
+
+\begin{table}[t]
+\small
+\centering
+\caption{Known limitations and planned work.}
+\label{tab:limits}
+\begin{tabularx}{\linewidth}{@{}p{0.20\linewidth}Xp{0.36\linewidth}@{}}
+\toprule
+\textbf{Area} & \textbf{0.1 limitation} & \textbf{Next step} \\
+\midrule
+Identity & Demo bearer tokens; no OIDC/SAML/SCIM & OIDC/SAML integration, SCIM provisioning, short-lived credentials \\
+Source authorization & No token exchange; no source ACL verification & Per-source token exchange, read-only service accounts, source ACL checks \\
+Connectors & SQLite \texttt{ATTACH} demo only & Trino/warehouse/API connectors, pushdown, pagination, timeouts, circuit breakers \\
+Policy & Small role/region/clearance model & External PDP (e.g., OPA), purpose binding, residency, conflict analysis, formal checks \\
+Multi-tenancy & Single tenant; no partner isolation & Tenant-scoped contracts, partner grants, revocation, usage metering \\
+Audit & SQLite hash chain; no WORM/SIEM & WORM/SIEM export, retention, redaction, Merkle anchoring, independent verifier \\
+Deployment & Single process; no HA & Shared state, horizontal scaling, KMS/HSM, observability, rate limits \\
+Semantics & One demo metric and entity & Versioned contract lifecycle, review workflow, schema evolution, lineage \\
+Evaluation & Demo fixture; no pilots & Real workload traces, baseline comparison, user study, cost/benefit analysis \\
+Compliance & No certification claim & Map controls to ISO/IEC 42001, NIST AI RMF, and enterprise policy \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Identity and authorization.} The largest gap is identity. A demo
+bearer token is not an enterprise identity. Production needs OIDC/SAML,
+group/role mapping, SCIM provisioning, token exchange to source systems,
+and a revocation path. The policy engine also needs a way to consume
+attributes from the identity provider without becoming a general policy
+server.
+
+\paragraph{Connectors and performance.} SQLite \texttt{ATTACH DATABASE} is
+a demo convenience. Production connectors must handle authentication,
+timeouts, pagination, streaming, retries, rate limits, and partial failure.
+The bridge should push down filters where possible, but it must also enforce
+policy even when the source cannot. Cross-source joins need a deliberate
+strategy: source-side pre-aggregation, a federation engine, or a controlled
+in-memory join with a size bound.
+
+\paragraph{Audit and evidence.} The hash chain detects naive tampering, but
+it is not a WORM store. A privileged administrator could rewrite the database
+and recompute the chain. Production needs an external anchor: a SIEM export,
+a WORM bucket, a notarization service, or a Merkle root published to an
+independent store. The audit also stores arguments; production needs a
+redaction policy for query text that may contain personal data.
+
+\paragraph{Multi-tenancy and partners.} The 0.1 runtime has one policy and
+one set of sources. A partner deployment needs tenant isolation, scoped
+grants, time-bound access, revocation, and separate audit views. These are
+product-level requirements, not incremental code changes; they should be
+designed before a partner pilot.
+
+\paragraph{Evaluation and publication.} The next evaluation should use real
+pilot data: number of hosts, sources, users, queries, policy changes, audit
+events, and integration effort. A peer-reviewed industry paper should report
+those numbers and compare the bridge with at least one alternative, such as
+direct MCP plus OPA, a warehouse semantic layer, or a federation engine. The
+current report is a pre-peer-review artifact; it is useful for review and
+archival, not a substitute for that study.
+
+\section{Conclusion}
+
+WorkbenchBridge 0.1 is a small, open-source prototype of a governed context
+contract layer for enterprise AI workbenches. It treats the contract, not the
+connector or the prompt, as the unit of interoperability. It exposes four
+MCP tools, renders SQL only from an approved manifest, enforces role,
+region, clearance, field, and row policy at the data-access point, and
+records every call in a SHA-256 hash chain. It exports a metadata-only
+snapshot for review and handoff. On a deterministic demo, the mechanism
+passes 20 tests, returns the expected regional values, denies the expected
+requests, and adds milliseconds rather than seconds of overhead.
+
+The report does not claim production readiness. The prototype lacks
+enterprise identity, production connectors, multi-tenancy, partner isolation,
+WORM audit storage, high availability, and real pilot data. Those gaps define
+the next phase. The immediate value of this report is that it makes the
+design reviewable and the evidence reproducible, so that the next
+conversation can be about real workloads and real governance outcomes
+rather than about architectural intent.
+
+\section*{Acknowledgments}
+
+The author thanks the WorkbenchBridge contributors and reviewers who
+provided feedback on the public documentation. Alisa, an AI maintainer,
+assisted with code inspection, drafting, figure preparation, and evaluation
+automation; she is not an author. The author reviewed all claims and is
+solely responsible for the content. The author is the maintainer of the
+open-source WorkbenchBridge project, which is disclosed as a potential
+conflict of interest. No commercial funder influenced this report.
+
+\section*{Data and code availability}
+
+The prototype, demo data, tests, and evaluation scripts are available at
+\url{https://github.com/agentshow/workbenchbridge}. The source code is
+Apache-2.0. The report was prepared against commit \texttt{412cc54}. The
+benchmark raw output is in \texttt{paper/evaluation/benchmark-results.json}. No
+proprietary enterprise data was used; all quantitative results are from the
+deterministic demo fixture.
+
+\begin{thebibliography}{99}
+
+\bibitem{mcp2025}
+Model Context Protocol. \emph{Specification, version 2025-06-18}.
+\url{https://modelcontextprotocol.io/specification/2025-06-18}, 2025.
+
+\bibitem{anthropic2024}
+Anthropic. \emph{Introducing the Model Context Protocol}. 2024.
+\url{https://www.anthropic.com/news/model-context-protocol}.
+
+\bibitem{spark2012}
+M. Zaharia, M. Chowdhury, T. Das, A. Dave, J. Ma, M. McCauley, M. J. Franklin,
+S. Shenker, and I. Stoica. Resilient Distributed Datasets: A Fault-Tolerant
+Abstraction for In-Memory Cluster Computing. \emph{NSDI}, 2012.
+
+\bibitem{ray2018}
+P. Moritz, R. Nishihara, S. Wang, A. Tumanov, A. Liaw, C. Liang, M. Elibol,
+Z. Yang, W. Paul, M. I. Jordan, and I. Stoica. Ray: A Distributed
+Framework for Emerging AI Applications. \emph{OSDI}, 2018.
+
+\bibitem{kafka2011}
+J. Kreps, N. Narkhede, and J. Rao. Kafka: a Distributed Messaging System
+for Log Processing. \emph{NetDB}, 2011.
+
+\bibitem{milvus2021}
+J. Wang, X. Yi, R. Guo, H. Jin, P. Xu, S. Li, X. Wang, X. Guo, C. Li,
+X. Xu, et al. Milvus: A Purpose-Built Vector Data Management System.
+\emph{SIGMOD}, 2021.
+
+\bibitem{dbt}
+dbt Labs. \emph{dbt Semantic Layer documentation}.
+\url{https://docs.getdbt.com/docs/build/semantic-models}.
+
+\bibitem{cube}
+Cube. \emph{Cube documentation}. \url{https://cube.dev/docs}.
+
+\bibitem{trino}
+Trino. \emph{Trino documentation}. \url{https://trino.io/docs/current/}.
+
+\bibitem{denodo}
+Denodo. \emph{Data virtualization documentation}.
+\url{https://www.denodo.com/en/documentation}.
+
+\bibitem{sqliteattach}
+SQLite. \emph{ATTACH DATABASE}. \url{https://www.sqlite.org/lang_attach.html}.
+
+\bibitem{opa}
+Open Policy Agent. \emph{OPA documentation}.
+\url{https://www.openpolicyagent.org/docs/}.
+
+\bibitem{nistzt}
+National Institute of Standards and Technology. \emph{Zero Trust Architecture},
+NIST Special Publication 800-207, 2020.
+
+\bibitem{hevner2004}
+A. R. Hevner, S. T. March, J. Park, and S. Ram. Design Science in Information
+Systems Research. \emph{MIS Quarterly}, 28(1):75--105, 2004.
+
+\bibitem{peffers2007}
+K. Peffers, T. Tuunanen, M. A. Rothenberger, and S. Chatterjee. A Design
+Science Research Methodology for Information Systems Research.
+\emph{Journal of Management Information Systems}, 24(3):45--77, 2007.
+
+\bibitem{iso42001}
+International Organization for Standardization. \emph{ISO/IEC 42001:2023,
+Information technology --- Artificial intelligence management system}, 2023.
+
+\bibitem{euai}
+European Parliament and Council. \emph{Regulation (EU) 2024/1689 (Artificial
+Intelligence Act)}, 2024.
+
+\bibitem{prov}
+W3C. \emph{PROV-O: The PROV Ontology}. 2013.
+\url{https://www.w3.org/TR/prov-o/}.
+
+\bibitem{oauth}
+D. Hardt, editor. \emph{The OAuth 2.0 Authorization Framework}, RFC 6749,
+2012.
+
+\bibitem{scim}
+P. Hunt, K. Grizzle, E. Wahlstroem, and C. Mortimore. \emph{System for
+Cross-domain Identity Management: Protocol}, RFC 7644, 2015.
+
+\end{thebibliography}
+
+\end{document}

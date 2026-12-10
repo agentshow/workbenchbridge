@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "If you use WorkbenchBridge in research or enterprise evaluation, cite this technical report."
+type: report
+title: "WorkbenchBridge: A Governed Context Contract Layer for Enterprise AI Workbenches"
+authors:
+  - family-names: "Yue"
+    given-names: "Forrest"
+    affiliation: "WorkbenchBridge Project"
+version: "0.1.1"
+date-released: "2026-12-10"
+repository-code: "https://github.com/agentshow/workbenchbridge"
+url: "https://github.com/agentshow/workbenchbridge/tree/main/paper"
+abstract: >-
+  WorkbenchBridge is an open-source 0.1 prototype of an enterprise-owned
+  context contract layer for AI workbenches. It treats semantics, entity
+  definitions, source bindings, data-access policy, audit expectations, and
+  lifecycle ownership as one reviewable contract. A lightweight MCP-native
+  runtime exposes four governed tools, renders SQL only from an approved
+  manifest, enforces role/region/clearance/field/row policy at the point of
+  query, and appends every call to a SHA-256 hash chain. The report evaluates
+  the mechanism, not production readiness.
+keywords:
+  - enterprise AI
+  - Model Context Protocol
+  - context contract
+  - semantic layer
+  - data governance
+  - auditability
+  - private deployment
