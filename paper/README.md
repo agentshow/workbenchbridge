@@ -102,6 +102,5 @@ Do not describe the Zenodo DOI as peer review.
 ## License
 
 The repository source code is Apache-2.0. The report text is
-Copyright 2026 Forrest Yue. A redistribution license for the report will be
-selected at the Zenodo deposit; do not assume a text license from the code
-license.
+Copyright 2026 Forrest Yue and licensed under CC BY 4.0. Do not assume a
+text license from the code license.

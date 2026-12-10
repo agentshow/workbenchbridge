@@ -43,7 +43,7 @@ English
 
 `Publication` -> `Preprint` (use `Report` if the form offers it).
 
-**License (recommended; confirm before publishing)**
+**License (confirmed by author)**
 
 CC BY 4.0 for the report text. The repository code remains Apache-2.0.
 
@@ -98,8 +98,8 @@ Recommended identity design:
 - Sign up with **GitHub** (`agentshow`) so the account is linked to the
   repository and future software releases.
 - Display name: `Forrest Yue`.
-- Affiliation: `WorkbenchBridge Project`.
-- Email: use a stable address you control; verify it before uploading.
+- Affiliation: `WorkbenchBridge Project` (confirmed by author).
+- Email: `yueforrest@gmail.com` (confirmed by author; verify it before uploading).
 - ORCID: optional but useful for author disambiguation; link it in the Zenodo
   profile if you have one.
 - Enable two-factor authentication on GitHub or ORCID. Zenodo local accounts
@@ -156,15 +156,16 @@ Official page: [Linking accounts](https://help.zenodo.org/docs/profile/linking-a
 - Choose your legal name, affiliation, or license without your confirmation.
 - Click the final **Publish** button as a substitute for your legal acceptance.
 
-## Inputs needed from Forrest
+## Deposit readiness
 
-1. The email to use for Zenodo (do not send a password).
-2. Affiliation confirmation: `WorkbenchBridge Project` as the record
-   affiliation.
-3. License confirmation: CC BY 4.0 recommended for the report text.
-4. ORCID (optional).
-5. Confirmation that the final DOI should be added to the GitHub citation
-   files.
+- Account email: `yueforrest@gmail.com` (confirmed).
+- Creator and affiliation: `Yue, Forrest` / `WorkbenchBridge Project` (confirmed).
+- Report license: CC BY 4.0 (confirmed); code remains Apache-2.0.
+- Resource type: `Publication` -> `Preprint` (or `Report` if offered).
+- Version: 0.1.2; 20 pages; English.
+- DOI status: not assigned yet.
+- Remaining action: the author must sign in with GitHub, verify the email, and
+  approve the final Publish action. Alisa can then complete the form and upload.
 
 ## After publication
 
