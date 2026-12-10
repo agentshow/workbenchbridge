@@ -1,0 +1,36 @@
+digraph G {
+  graph [rankdir=TB, bgcolor="white", fontname="Helvetica", fontsize=10, nodesep=0.20, ranksep=0.38, compound=true];
+  node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=9, color="#4a5a6a", fillcolor="#eef2f5", penwidth=1.0, margin="0.10,0.06"];
+  edge [color="#7f8c8d", arrowsize=0.65, penwidth=0.9];
+
+  subgraph cluster_hosts {
+    label="AI workbenches / MCP hosts"; fontsize=10; fontname="Helvetica-Bold"; color="#2874a6"; style="rounded,dashed";
+    H1 [label="Workbench A\n(HTTP / stdio)"]; H2 [label="Workbench B\n(HTTP / stdio)"]; H3 [label="Partner agent\n(HTTP)"];
+    { rank=same; H1; H2; H3; }
+  }
+
+  subgraph cluster_bridge {
+    label="WorkbenchBridge (single process)"; fontsize=10; fontname="Helvetica-Bold"; color="#1e8449"; style="rounded,dashed";
+    MCP [label="MCP / JSON-RPC\ninitialize · tools/list · tools/call", fillcolor="#d5f5e3", color="#1e8449", penwidth=1.4];
+    AUTH [label="Authentication\nbearer → user"];
+    REG [label="Tool registry\n4 governed tools"];
+    POL [label="Policy engine\nrole · region · clearance\nmask · row limit · deny"];
+    MAN [label="Semantic manifest\nmetrics · entities · periods\nsources · lineage"];
+    QRY [label="Query planner\nregion injection · LIMIT\nno model SQL"];
+    CON [label="Connector manager\nSQLite federation (MVP)"];
+    AUD [label="Audit log\nSHA-256 hash chain"];
+    SNAP [label="Context snapshot\nnon-data-bearing export"];
+
+    MCP -> AUTH; AUTH -> POL; MCP -> REG; REG -> POL; REG -> QRY;
+    QRY -> MAN; QRY -> CON; REG -> AUD; POL -> AUD; MAN -> SNAP; AUD -> SNAP;
+  }
+
+  subgraph cluster_sources {
+    label="Enterprise sources (read-only credentials in production)"; fontsize=10; fontname="Helvetica-Bold"; color="#7d6608"; style="rounded,dashed";
+    CRM [label="CRM"]; ERP [label="ERP"]; FIN [label="Finance"]; DOC [label="Knowledge / documents"];
+    { rank=same; CRM; ERP; FIN; DOC; }
+  }
+
+  H1 -> MCP; H2 -> MCP; H3 -> MCP;
+  CON -> CRM; CON -> ERP; CON -> FIN; CON -> DOC;
+}

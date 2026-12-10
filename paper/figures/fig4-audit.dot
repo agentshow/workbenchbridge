@@ -1,0 +1,15 @@
+digraph G {
+  graph [rankdir=LR, bgcolor="white", fontname="Helvetica", fontsize=9, nodesep=0.18, ranksep=0.18];
+  node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=8, color="#4a5a6a", fillcolor="#eef2f5", penwidth=1.0, margin="0.10,0.06"];
+  edge [color="#7f8c8d", arrowsize=0.7, penwidth=0.9];
+
+  G [label="GENESIS", fillcolor="#f9e79f", color="#b7950b"];
+  E1 [label="E₁\nuser · tool · args\ndecision · result hash"];
+  H1 [label="h₁ = SHA-256\n(GENESIS ‖ E₁)"];
+  E2 [label="E₂\nuser · tool · args\ndecision · result hash"];
+  H2 [label="h₂ = SHA-256\n(h₁ ‖ E₂)"];
+  E3 [label="E₃\nuser · tool · args\ndecision · result hash"];
+  H3 [label="h₃ = SHA-256\n(h₂ ‖ E₃)"];
+
+  G -> E1; E1 -> H1; H1 -> E2; E2 -> H2; H2 -> E3; E3 -> H3;
+}

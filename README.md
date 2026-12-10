@@ -4,7 +4,7 @@
 
 让多个 AI 工作台、事业部与伙伴 Agent，在受治理边界内协作。
 
-**Start here:** [5-minute quickstart](docs/en/quickstart.md) · [Troubleshooting](docs/en/troubleshooting.md) · [Architecture](docs/02-architecture/architecture-overview.md) · [Product definition](docs/01-product/product-definition.md) · [Context interoperability](docs/01-product/interoperable-context.md) · [Contributor roadmap](docs/05-open-source/contributor-roadmap.md) · [Good first issues](https://github.com/agentshow/workbenchbridge/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) · [Discussions](https://github.com/agentshow/workbenchbridge/discussions)
+**Start here:** [5-minute quickstart](docs/en/quickstart.md) · [Technical report (PDF)](paper/workbenchbridge-technical-report.pdf) · [Troubleshooting](docs/en/troubleshooting.md) · [Architecture](docs/02-architecture/architecture-overview.md) · [Product definition](docs/01-product/product-definition.md) · [Context interoperability](docs/01-product/interoperable-context.md) · [Contributor roadmap](docs/05-open-source/contributor-roadmap.md) · [Good first issues](https://github.com/agentshow/workbenchbridge/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) · [Discussions](https://github.com/agentshow/workbenchbridge/discussions)
 
 ![WorkbenchBridge](docs/assets/social-preview.png)
 
@@ -236,6 +236,8 @@ The old working name `ContextBridge` is kept only as a historical/technical code
 Start here:
 
 - [English docs](docs/en/index.md) — core English pages for global users.
+- [Technical report (PDF)](paper/workbenchbridge-technical-report.pdf) — 20-page English report; not peer reviewed.
+- [One-page paper proposal](paper/proposal.pdf) — problem, contribution, evaluation, publication path.
 - [为什么是 WorkbenchBridge](docs/00-overview/why-workbenchbridge.md) — the one-page narrative (Chinese).
 - [Architecture overview](docs/02-architecture/architecture-overview.md)
 - [Data flow and MCP topology](docs/02-architecture/data-flow-and-mcp-topology.md)
