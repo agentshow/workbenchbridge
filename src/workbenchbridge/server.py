@@ -64,7 +64,21 @@ class BridgeHTTPHandler(BaseHTTPRequestHandler):
             return {}
         return json.loads(raw.decode("utf-8"))
 
-    def _send_json(self, status: int, payload: dict[str, Any], session_id: str | None = None) -> None:
+    def _session_id(self) -> str:
+        """Return a server-issued session id.
+
+        The 0.1 MVP does not persist session state. Client-supplied
+        ``Mcp-Session-Id`` values are deliberately not reflected into response
+        headers, which keeps request headers out of the response-header sink.
+        """
+        return uuid.uuid4().hex
+
+    def _send_json(
+        self,
+        status: int,
+        payload: dict[str, Any],
+        include_session: bool = False,
+    ) -> None:
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
@@ -72,8 +86,8 @@ class BridgeHTTPHandler(BaseHTTPRequestHandler):
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Headers", "Authorization, Content-Type, Mcp-Session-Id, X-Admin-Token")
         self.send_header("Access-Control-Expose-Headers", "Mcp-Session-Id")
-        if session_id:
-            self.send_header("Mcp-Session-Id", session_id)
+        if include_session:
+            self.send_header("Mcp-Session-Id", self._session_id())
         self.end_headers()
         self.wfile.write(body)
 
@@ -139,15 +153,14 @@ class BridgeHTTPHandler(BaseHTTPRequestHandler):
             return
 
         if parsed.path == "/mcp":
-            session_id = self.headers.get("Mcp-Session-Id") or uuid.uuid4().hex
             response = self.service.mcp.handle(payload, self._token())
             if response is None:
                 self.send_response(204)
-                self.send_header("Mcp-Session-Id", session_id)
+                self.send_header("Mcp-Session-Id", self._session_id())
                 self.send_header("Access-Control-Allow-Origin", "*")
                 self.end_headers()
                 return
-            self._send_json(200, response, session_id)
+            self._send_json(200, response, include_session=True)
             return
 
         if parsed.path == "/admin/policy/simulate":
