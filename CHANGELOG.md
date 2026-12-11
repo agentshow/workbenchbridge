@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented here.
 
+## [Unreleased]
+
+### Fixed
+
+- `Mcp-Session-Id` is now server-issued and no longer reflects client-supplied header values, closing the CodeQL `py/http-response-splitting` findings in `server.py`.
+
 ## [0.1.2] — 2026-12-10
 
 ### Changed
