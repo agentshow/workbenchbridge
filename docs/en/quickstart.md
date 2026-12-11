@@ -37,6 +37,82 @@ python -m workbenchbridge --config config/config.json call \
 
 Expected result: `east=315000`, `south=128000`, `north=190000`, unit `CNY`, with definition, sources and confidence.
 
+## Docker Compose demo
+
+Requirements: Docker Engine with Compose v2. From a fresh clone, no host-side seed step is needed: the image builds the deterministic demo databases during `docker compose build`.
+
+```bash
+# terminal 1 — from the repository root
+docker compose up --build
+```
+
+Wait for the server line:
+
+```text
+WorkbenchBridge 0.1.1 listening on http://0.0.0.0:8787/mcp
+```
+
+In a second terminal, verify health, one permitted query, and the audit chain:
+
+```bash
+# health: four sources
+curl -sS http://127.0.0.1:8787/health
+
+# one permitted finance query
+curl -sS -X POST http://127.0.0.1:8787/mcp \
+  -H 'Authorization: Bearer demo-finance-token' \
+  -H 'Content-Type: application/json' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"query_metric","arguments":{"metric_name":"net_revenue","filters":{"period":"2026Q4"}}}}' \
+  | python3 -c 'import json,sys; print(json.dumps(json.load(sys.stdin)["result"]["structuredContent"], ensure_ascii=False, indent=2))'
+
+# audit chain
+curl -sS -H 'X-Admin-Token: demo-admin-token' \
+  http://127.0.0.1:8787/admin/audit/verify
+```
+
+Health response:
+
+```json
+{"status": "ok", "name": "workbenchbridge", "version": "0.1.1", "tools": 4, "sources": ["crm", "erp", "finance", "knowledge"]}
+```
+
+Query response, reduced to the structured result:
+
+```json
+{
+  "metric": "net_revenue",
+  "name": "净收入",
+  "period": "2026Q4",
+  "dimensions": ["region"],
+  "rows": [
+    {"region": "east", "net_revenue": 315000.0, "orders": 4},
+    {"region": "north", "net_revenue": 190000.0, "orders": 1},
+    {"region": "south", "net_revenue": 128000.0, "orders": 2}
+  ],
+  "row_count": 3,
+  "unit": "CNY",
+  "sources": ["crm.customers", "erp.orders", "finance.payments"],
+  "confidence": "high"
+}
+```
+
+Audit response on a fresh `runtime/` after one query:
+
+```json
+{"valid": true, "checked": 1, "last_hash": "<sha256>"}
+```
+
+`checked` grows with later calls; `valid` must stay `true`.
+
+The Compose file mounts `config/` read-only and `runtime/` read-write. `runtime/audit.db` persists across container restarts. Remove `runtime/audit.db` to start a new audit chain. This is a local demo, not a production deployment.
+
+To stop:
+
+```bash
+docker compose down
+```
+
+
 ### Windows smoke test
 
 On Windows, one script checks the whole path above (version, seed, server, `/health`, a permitted and a denied query, `verify-audit`), prints a pass/fail table, returns a non-zero exit code on failure, and stops the server it started:

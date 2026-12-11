@@ -1,0 +1,14 @@
+.git
+.github
+.venv
+venv
+__pycache__
+*.py[cod]
+*.egg-info
+build
+dist
+runtime
+examples/demo/data/*.db
+examples/demo/data/*.db-*
+*.log
+.DS_Store
