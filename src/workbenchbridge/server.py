@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hmac
 import json
+import os
 import sys
 import uuid
 from dataclasses import dataclass
@@ -190,10 +191,11 @@ class BridgeHTTPHandler(BaseHTTPRequestHandler):
 def run_server(config: AppConfig) -> None:
     service = BridgeService.from_config(config)
     BridgeHTTPHandler.service = service
-    server = ThreadingHTTPServer((config.host, config.port), BridgeHTTPHandler)
+    host = os.environ.get("WORKBENCHBRIDGE_HOST", config.host)
+    server = ThreadingHTTPServer((host, config.port), BridgeHTTPHandler)
     server.daemon_threads = True
     print(
-        f"WorkbenchBridge {__version__} listening on http://{config.host}:{config.port}/mcp",
+        f"WorkbenchBridge {__version__} listening on http://{host}:{config.port}/mcp",
         flush=True,
     )
     try:

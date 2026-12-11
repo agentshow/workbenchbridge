@@ -5,8 +5,8 @@ services:
       - "8787:8787"
     volumes:
       - ./config:/app/config:ro
-      - ./examples:/app/examples:ro
       - ./runtime:/app/runtime
     environment:
+      WORKBENCHBRIDGE_HOST: "0.0.0.0"
       WORKBENCHBRIDGE_TOKEN: demo-finance-token
     restart: unless-stopped

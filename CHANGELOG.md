@@ -4,6 +4,16 @@ All notable changes to this project will be documented here.
 
 ## [Unreleased]
 
+### Added
+
+- `WORKBENCHBRIDGE_HOST` environment override for container deployments.
+
+### Changed
+
+- Docker image now bakes the deterministic demo databases, so a fresh clone can run `docker compose up --build` without a host-side seed step.
+- Docker Compose mounts only `config/` read-only and `runtime/` read-write; `examples/` is no longer bind-mounted over the image data.
+- English quickstart and Docker deployment docs now include the tested Compose path and expected health/query/audit output.
+
 ### Fixed
 
 - `Mcp-Session-Id` is now server-issued and no longer reflects client-supplied header values, closing the CodeQL `py/http-response-splitting` findings in `server.py`.
