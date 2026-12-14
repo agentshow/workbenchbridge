@@ -7,6 +7,7 @@ All notable changes to this project will be documented here.
 ### Added
 
 - `WORKBENCHBRIDGE_HOST` environment override for container deployments.
+- Context Snapshot review guide for HQ, partner-onboarding and change-review use, including forbidden-content checks, policy inspection and audit-anchor limits.
 
 ### Changed
 
