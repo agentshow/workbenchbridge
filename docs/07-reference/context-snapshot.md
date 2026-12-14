@@ -43,6 +43,8 @@ Without `--output`, JSON is printed to stdout.
 4. A change review compares two snapshots and sees which metric or role changed.
 5. An audit team keeps the hash anchor alongside the audit log export.
 
+See the [Context Snapshot review guide](../06-operations/context-snapshot-review.md) for the operational checklist covering forbidden content, policy review, audit anchors and review records.
+
 ## Boundaries
 
 - A snapshot is **not** a backup. It does not contain source data.

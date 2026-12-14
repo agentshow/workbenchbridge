@@ -10,3 +10,4 @@ permalink: /06-operations/
 - [连接器开发指南](connector-guide.md)
 - [策略配置与演练](policy-operations.md)
 - [审计与证据包](audit-evidence.md)
+- [Context Snapshot 评审指南](context-snapshot-review.md)
