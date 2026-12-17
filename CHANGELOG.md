@@ -20,6 +20,7 @@ All notable changes to this project will be documented here.
 
 ### Documentation
 
+- Corrected stale “20 tests” wording to 24 test definitions (23 run locally; Compose smoke runs only in CI) across the public baseline pages.
 - Context Snapshot review guide for HQ, partner-onboarding and change-review use, including forbidden-content checks, policy inspection and audit-anchor limits.
 - Technical report v0.1.2: editorial review, explicit representative use cases, clearer enterprise/product value framing, and Zenodo-only archival plan. The report remains 20 pages and is not peer reviewed.
 - Published the technical report on Zenodo: DOI `10.5281/zenodo.25041419` (concept DOI `10.5281/zenodo.25041418`). Report text CC BY 4.0; code Apache-2.0.
