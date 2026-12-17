@@ -82,7 +82,7 @@ WorkbenchBridge 把“连接”与“治理”拆开：连接可以多、可以�
 - SQLite 哈希链审计。
 - SQLite 联邦连接器（ATTACH DATABASE 演示）。
 - `snapshot` 命令：导出不含业务行、令牌和连接器路径的 Context Snapshot（语义契约、策略角色、逻辑源、审计锚点）。
-- 演示数据、20 项测试、Docker。
+- 演示数据、24 项测试定义（本地 23 项，Compose smoke 仅在 CI）、Docker。
 
 > 0.1 是“单桥可信”的证明，不是多 Host Registry、伙伴租户或 BU peering 的完成态。身份仍使用演示 Bearer token；在 IdP 每用户身份映射和源端授权路径走通前，不得用于真实数据。
 

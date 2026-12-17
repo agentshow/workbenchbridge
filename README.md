@@ -102,7 +102,7 @@ The design is deliberately not tied to one host or one company org chart.
 - **Context Snapshot preview**: `snapshot` exports the semantic contract, policy roles, logical sources and audit anchor as portable JSON — no business rows, tokens or connector paths.
 - **Cross-source query**: one SQLite federation connection with `ATTACH DATABASE`, demonstrating a governed join across CRM, ERP and Finance.
 - **Zero third-party runtime dependencies**: Python 3.11+ standard library only.
-- **Demo data and 20 unit tests** covering permission boundaries, masking, cross-source joins, MCP calls, audit tampering, snapshot leakage checks and host smoke paths.
+- **Demo data and 24 test definitions** (23 run locally; the Docker Compose smoke check runs in CI) covering permission boundaries, masking, cross-source joins, MCP calls, audit tampering, snapshot leakage checks and host smoke paths.
 
 The MVP is deliberately small. It proves the mechanism, not the whole product. Multi-host, federation and partner-boundary work is on the roadmap, not in 0.1.
 

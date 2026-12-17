@@ -10,7 +10,7 @@
 - Role/region/clearance/masking/row-limit/deny-list policy.
 - SQLite hash-chain audit + `verify-audit`.
 - SQLite federation demo (ATTACH DATABASE).
-- Demo data + 20 tests + Docker.
+- Demo data + 24 test definitions (23 run locally; Compose smoke runs only in CI) + Docker.
 - Docs: architecture, security, deployment, contributing.
 
 ## 0.2 — Protocol and connector hardening

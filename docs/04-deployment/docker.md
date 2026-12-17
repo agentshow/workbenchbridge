@@ -20,7 +20,7 @@ docker compose up --build
 看到这一行即表示服务已启动：
 
 ```text
-WorkbenchBridge 0.1.1 listening on http://0.0.0.0:8787/mcp
+WorkbenchBridge 0.1.2 listening on http://0.0.0.0:8787/mcp
 ```
 
 另开一个终端，验证健康检查、允许的查询和审计链：
@@ -44,7 +44,7 @@ curl -sS -H 'X-Admin-Token: demo-admin-token' \
 健康检查预期输出：
 
 ```json
-{"status": "ok", "name": "workbenchbridge", "version": "0.1.1", "tools": 4, "sources": ["crm", "erp", "finance", "knowledge"]}
+{"status": "ok", "name": "workbenchbridge", "version": "0.1.2", "tools": 4, "sources": ["crm", "erp", "finance", "knowledge"]}
 ```
 
 查询预期结果（只展示 `structuredContent`）：
@@ -102,7 +102,7 @@ docker compose down
 ## 单独构建与运行
 
 ```bash
-docker build -t workbenchbridge:0.1.1 .
+docker build -t workbenchbridge:0.1.2 .
 ```
 
 ```bash
@@ -110,7 +110,7 @@ docker run --rm -p 8787:8787 \
   -e WORKBENCHBRIDGE_HOST=0.0.0.0 \
   -v "$PWD/config:/app/config:ro" \
   -v "$PWD/runtime:/app/runtime" \
-  workbenchbridge:0.1.1
+  workbenchbridge:0.1.2
 ```
 
 Windows PowerShell：
@@ -120,7 +120,7 @@ docker run --rm -p 8787:8787 `
   -e WORKBENCHBRIDGE_HOST=0.0.0.0 `
   -v "${PWD}\config:/app/config:ro" `
   -v "${PWD}\runtime:/app/runtime" `
-  workbenchbridge:0.1.1
+  workbenchbridge:0.1.2
 ```
 
 ## 健康检查

@@ -10,7 +10,7 @@ nav_order: 4
 
 ## 当前基线
 
-- 0.1 MVP：4 个 MCP tools、语义 Manifest、策略、SQLite 哈希链审计、SQLite 联邦演示、HTTP + stdio、snapshot 预览、20 项测试。
+- 0.1 MVP：4 个 MCP tools、语义 Manifest、策略、SQLite 哈希链审计、SQLite 联邦演示、HTTP + stdio、snapshot 预览、24 项测试定义（本地 23 项，Compose smoke 仅在 CI）。
 - 0.1 不支持 MCP `resources`/`prompts`，不支持多租户/伙伴边界/BU peering。
 - 产品定位是“企业上下文契约层 + 轻运行时”，多 Host/多 BU/伙伴场景下延伸为互操作控制面；代码仍按 0.1 的边界推进。
 

@@ -49,7 +49,7 @@ docker compose up --build
 Wait for the server line:
 
 ```text
-WorkbenchBridge 0.1.1 listening on http://0.0.0.0:8787/mcp
+WorkbenchBridge 0.1.2 listening on http://0.0.0.0:8787/mcp
 ```
 
 In a second terminal, verify health, one permitted query, and the audit chain:
@@ -73,7 +73,7 @@ curl -sS -H 'X-Admin-Token: demo-admin-token' \
 Health response:
 
 ```json
-{"status": "ok", "name": "workbenchbridge", "version": "0.1.1", "tools": 4, "sources": ["crm", "erp", "finance", "knowledge"]}
+{"status": "ok", "name": "workbenchbridge", "version": "0.1.2", "tools": 4, "sources": ["crm", "erp", "finance", "knowledge"]}
 ```
 
 Query response, reduced to the structured result:

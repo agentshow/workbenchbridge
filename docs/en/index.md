@@ -31,7 +31,7 @@ Workbenches are easy to demo and hard to deploy. WorkbenchBridge sits between th
 
 ## Status
 
-0.1 MVP: four MCP tools, a SQLite federation demo, server-side policy, hash-chain audit, HTTP and stdio transports, a non-data-bearing snapshot export, and 20 tests. It uses demo bearer tokens and demo connectors; do not use it with real business data until the identity and source-authorization checks in the [production checklist](../04-deployment/production-checklist.md) are complete.
+0.1 MVP: four MCP tools, a SQLite federation demo, server-side policy, hash-chain audit, HTTP and stdio transports, a non-data-bearing snapshot export, and 24 test definitions (23 run locally; the Docker Compose smoke check runs in CI). It uses demo bearer tokens and demo connectors; do not use it with real business data until the identity and source-authorization checks in the [production checklist](../04-deployment/production-checklist.md) are complete.
 
 ## Chinese docs
 
