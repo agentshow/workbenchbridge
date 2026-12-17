@@ -2,12 +2,11 @@
 
 All notable changes to this project will be documented here.
 
-## [Unreleased]
+## [0.1.2] — 2026-12-17
 
 ### Added
 
 - `WORKBENCHBRIDGE_HOST` environment override for container deployments.
-- Context Snapshot review guide for HQ, partner-onboarding and change-review use, including forbidden-content checks, policy inspection and audit-anchor limits.
 
 ### Changed
 
@@ -19,10 +18,9 @@ All notable changes to this project will be documented here.
 
 - `Mcp-Session-Id` is now server-issued and no longer reflects client-supplied header values, closing the CodeQL `py/http-response-splitting` findings in `server.py`.
 
-## [0.1.2] — 2026-12-10
+### Documentation
 
-### Changed
-
+- Context Snapshot review guide for HQ, partner-onboarding and change-review use, including forbidden-content checks, policy inspection and audit-anchor limits.
 - Technical report v0.1.2: editorial review, explicit representative use cases, clearer enterprise/product value framing, and Zenodo-only archival plan. The report remains 20 pages and is not peer reviewed.
 - Published the technical report on Zenodo: DOI `10.5281/zenodo.25041419` (concept DOI `10.5281/zenodo.25041418`). Report text CC BY 4.0; code Apache-2.0.
 
