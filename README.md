@@ -28,6 +28,10 @@ It is a poor fit for a single small workbench with two or three sources and no g
 
 **Status: 0.1 MVP.** The bridge is runnable and tested, but it is not yet a production-certified product. It uses demo bearer tokens and SQLite demo connectors; do not point it at real business data until the identity and source-authorization checks in the [Production checklist](docs/04-deployment/production-checklist.md) are complete.
 
+**In one line:** Enterprise context contract layer + lightweight runtime. Not a database, data warehouse, AI workbench, or ETL/replication platform.
+
+**Run it:** [5-minute quickstart](docs/en/quickstart.md) (Python 3.11+) · [Docker demo](docs/04-deployment/docker.md): `docker compose up --build` · health check: `curl http://127.0.0.1:8787/health`
+
 ---
 
 ## The problem in one picture
