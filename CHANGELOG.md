@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented here.
 
+## [Unreleased]
+
+### Documentation
+
+- Added a minimum partner onboarding checklist covering purpose, time-bound authorization, read-only surface, independent audit and revocation. It records operational prerequisites only; 0.1 still does not implement partner tenants, automatic expiry or partner-level tool allowlists.
+
 ## [0.1.2] — 2026-12-17
 
 ### Added

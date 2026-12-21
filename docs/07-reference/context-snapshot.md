@@ -38,7 +38,7 @@ Without `--output`, JSON is printed to stdout.
 ## Intended use
 
 1. A group HQ reviews a business unit's semantic contract before approving a peering link.
-2. A partner onboarding team checks the policy surface before issuing a time-bound grant.
+2. A partner onboarding team checks the policy surface before issuing a time-bound grant. See the [partner onboarding checklist](../06-operations/partner-onboarding-checklist.md).
 3. An AI host or an external Agent asks for the contract it is about to rely on.
 4. A change review compares two snapshots and sees which metric or role changed.
 5. An audit team keeps the hash anchor alongside the audit log export.
