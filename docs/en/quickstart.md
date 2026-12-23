@@ -113,12 +113,20 @@ docker compose down
 ```
 
 
-### Windows smoke test
+### Quickstart smoke test
 
-On Windows, one script checks the whole path above (version, seed, server, `/health`, a permitted and a denied query, `verify-audit`), prints a pass/fail table, returns a non-zero exit code on failure, and stops the server it started:
+Both scripts check the version, seed demo data, start the server, check `/health`, run the permitted finance and denied intern queries, and verify the audit chain. They exit nonzero on failure and stop the server they started.
+
+Windows PowerShell
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\quickstart-smoke.ps1
+```
+
+macOS/Linux (optional port argument, default `8787`)
+
+```bash
+bash scripts/quickstart-smoke.sh
 ```
 
 ## Demo identities
