@@ -81,7 +81,7 @@ curl http://127.0.0.1:8787/health
 预期：
 
 ```json
-{"status":"ok","name":"workbenchbridge","version":"0.1.0","tools":4,"sources":["crm","erp","finance","knowledge"]}
+{"status":"ok","name":"workbenchbridge","version":"0.1.3","tools":4,"sources":["crm","erp","finance","knowledge"]}
 ```
 
 ## 5. 调一个真实查询
@@ -166,7 +166,7 @@ python -m workbenchbridge --config config/config.json verify-audit
 python -m unittest discover -s tests -v
 ```
 
-预期 20 项通过。
+预期 24 项测试定义；本地运行 23 项通过，1 项 Docker Compose smoke 在非 CI 环境跳过。
 
 ## 8. 用 MCP 客户端接入
 
