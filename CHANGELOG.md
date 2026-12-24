@@ -4,9 +4,23 @@ All notable changes to this project will be documented here.
 
 ## [Unreleased]
 
+## [0.1.3] — 2026-12-24
+
+### Added
+
+- Added `scripts/quickstart-smoke.sh`, a POSIX counterpart to the Windows PowerShell quickstart check. It covers version, demo seeding, `/health`, one permitted query, one denied query and audit verification, and stops its own server on success or failure.
+
+### Changed
+
+- README now puts the one-line scope boundary, 5-minute quickstart and Docker demo path above the fold.
+
 ### Documentation
 
 - Added a minimum partner onboarding checklist covering purpose, time-bound authorization, read-only surface, independent audit and revocation. It records operational prerequisites only; 0.1 still does not implement partner tenants, automatic expiry or partner-level tool allowlists.
+- Quickstart pages now document the Windows and macOS/Linux smoke checks side by side.
+- Corrected remaining test-count and version examples in the Chinese README, Chinese quickstart, MVP design and MCP reference to the current 0.1.3 / 24-test-definition baseline.
+
+No runtime behavior changed in this release; the version metadata changed so the repository, tag and release stay consistent.
 
 ## [0.1.2] — 2026-12-17
 

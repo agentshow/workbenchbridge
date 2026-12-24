@@ -52,7 +52,7 @@ stdin 读 JSON-RPC 行；stdout 只输出 JSON-RPC；日志走 stderr。
   "result": {
     "protocolVersion": "2025-06-18",
     "capabilities": {"tools": {"listChanged": false}},
-    "serverInfo": {"name": "workbenchbridge", "version": "0.1.0"}
+    "serverInfo": {"name": "workbenchbridge", "version": "0.1.3"}
   }
 }
 ```

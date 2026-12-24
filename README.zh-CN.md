@@ -63,7 +63,7 @@ flowchart LR
 - **Context Snapshot 预览**：`snapshot` 导出语义契约、策略角色、逻辑源与审计锚点；不含业务行、令牌或连接器路径。
 - **跨源查询**：一个 SQLite 联邦连接，用 `ATTACH DATABASE` 演示 CRM + ERP + 财务的受治理 Join。
 - **零第三方运行时依赖**：Python 3.11+ 标准库。
-- **演示数据 + 20 项单元测试**：覆盖权限边界、脱敏、跨源 Join、MCP 调用、审计篡改检测和 Snapshot 泄漏检查。
+- **演示数据 + 24 项测试定义**（本地运行 23 项；Docker Compose smoke 仅在 CI 运行）：覆盖权限边界、脱敏、跨源 Join、MCP 调用、审计篡改检测和 Snapshot 泄漏检查。
 
 MVP 故意做小。它证明机制，不证明整个产品。
 
