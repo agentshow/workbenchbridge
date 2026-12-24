@@ -193,12 +193,20 @@ stdio：
 
 详见[接入 AI 工作台](connect-a-host.md)。
 
-## Windows 一键自检
+## 一键自检
 
-`scripts/quickstart-smoke.ps1` 依次检查 `version`、`seed-demo`、启动服务并请求 `/health`、财务 token 的允许查询、实习生 token 的拒绝查询（`-32002`）和 `verify-audit`，输出通过/失败表；任一步失败返回非零退出码，结束时一定会停掉它启动的服务：
+两个脚本都会检查版本、生成演示数据、启动服务并请求 `/health`、验证财务查询成功且实习生查询被拒绝（`-32002`），最后校验审计链。任一步失败都会返回非零退出码，脚本退出时会停止自己启动的服务。
+
+Windows PowerShell
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\quickstart-smoke.ps1
+```
+
+macOS/Linux（可在命令末尾指定端口，默认为 `8787`）
+
+```bash
+bash scripts/quickstart-smoke.sh
 ```
 
 ## 常见问题
