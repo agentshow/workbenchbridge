@@ -14,6 +14,8 @@
 
 **状态：0.1 MVP。** 已经可以运行、已有测试，但还不是生产认证版本。它使用演示 Bearer token 和 SQLite 演示连接器；在完成[生产检查表](docs/04-deployment/production-checklist.md)中的身份与源端授权检查前，不要接入真实业务数据。
 
+**一键验证：** [一键自检](docs/04-deployment/quickstart.md#一键自检)会检查版本、演示数据、`/health`、允许与拒绝的查询和审计链；最后一行应为 `All quickstart checks passed`。
+
 ---
 
 ## 它解决什么问题
@@ -73,6 +75,8 @@ MVP 故意做小。它证明机制，不证明整个产品。
 
 要求 Python 3.11+。
 
+### Windows PowerShell
+
 ```powershell
 git clone https://github.com/agentshow/workbenchbridge.git
 cd workbenchbridge
@@ -83,10 +87,22 @@ python -m workbenchbridge seed-demo
 python -m workbenchbridge --config config/config.json serve
 ```
 
+### macOS/Linux
+
+```bash
+git clone https://github.com/agentshow/workbenchbridge.git
+cd workbenchbridge
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e .
+python -m workbenchbridge seed-demo
+python -m workbenchbridge --config config/config.json serve
+```
+
 服务默认在 `http://127.0.0.1:8787`。健康检查：
 
-```powershell
-Invoke-RestMethod http://127.0.0.1:8787/health
+```bash
+curl http://127.0.0.1:8787/health
 ```
 
 命令行调用：
@@ -99,6 +115,20 @@ python -m workbenchbridge --config config/config.json call `
 ```
 
 预期结果：华东 315000、华南 128000、华北 190000，单位 CNY，并附带定义、来源、置信度。
+
+### 一键自检
+
+```powershell
+# Windows PowerShell
+powershell -ExecutionPolicy Bypass -File scripts\quickstart-smoke.ps1
+```
+
+```bash
+# macOS/Linux
+bash scripts/quickstart-smoke.sh
+```
+
+脚本会自己启动服务，依次检查版本、演示数据、`/health`、允许的财务查询、被拒绝的实习生查询和审计链，然后停止自己启动的服务。退出码为 `0` 且最后一行是 `All quickstart checks passed`，表示演示路径正常。
 
 ### 演示身份
 
