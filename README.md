@@ -32,6 +32,8 @@ It is a poor fit for a single small workbench with two or three sources and no g
 
 **Run it:** [5-minute quickstart](docs/en/quickstart.md) (Python 3.11+) · [Docker demo](docs/04-deployment/docker.md): `docker compose up --build` · health check: `curl http://127.0.0.1:8787/health`
 
+**Verify it:** [one-command smoke test](docs/en/quickstart.md#quickstart-smoke-test) — checks version, demo seed, `/health`, one permitted query, one denied query and the audit chain; the last line should be `All quickstart checks passed`.
+
 ---
 
 ## The problem in one picture
@@ -143,6 +145,18 @@ python -m workbenchbridge --config config/config.json call \
 ```
 
 Expected result: `east=315000`, `south=128000`, `north=190000`, unit `CNY`, with definition, sources and confidence.
+
+Or verify the whole path in one command:
+
+```bash
+# macOS/Linux
+bash scripts/quickstart-smoke.sh
+
+# Windows PowerShell
+powershell -ExecutionPolicy Bypass -File scripts\quickstart-smoke.ps1
+```
+
+The script starts its own server, runs the checks above, and stops what it started. Exit code `0` and `All quickstart checks passed` mean the demo path is healthy.
 
 Export a non-data-bearing context snapshot for review or hand-off:
 
