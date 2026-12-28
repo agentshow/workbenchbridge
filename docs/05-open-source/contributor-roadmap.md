@@ -10,7 +10,7 @@ nav_order: 4
 
 ## 当前基线
 
-- 0.1 MVP：4 个 MCP tools、语义 Manifest、策略、SQLite 哈希链审计、SQLite 联邦演示、HTTP + stdio、snapshot 预览、24 项测试定义（本地 23 项，Compose smoke 仅在 CI）。
+- 0.1 MVP：4 个 MCP tools、语义 Manifest、策略、SQLite 哈希链审计、SQLite 联邦演示、HTTP + stdio、snapshot 预览、34 项测试定义（本地 33 项，Compose smoke 仅在 CI）。
 - 0.1 不支持 MCP `resources`/`prompts`，不支持多租户/伙伴边界/BU peering。
 - 产品定位是“企业上下文契约层 + 轻运行时”，多 Host/多 BU/伙伴场景下延伸为互操作控制面；代码仍按 0.1 的边界推进。
 
@@ -28,11 +28,12 @@ nav_order: 4
 
 ### P1 · 0.2 互操作基础（需要 owner review）
 
-1. **Context Snapshot 评审指南**：0.1 已有非数据型导出；下一步补“怎么审、哪些字段绝不能出现、如何做差异对比”的清单与测试夹具。
+1. **Context Snapshot 评审指南（已完成 #25）**：`docs/06-operations/context-snapshot-review.md` 已覆盖评审清单、禁止字段、策略面与审计锚点检查；0.1 仍不做签名或差异引擎。
 2. **MCP resources 最小集**：`context://manifest`、`context://metric/<name>`；只读、按用户身份鉴权、返回引用；不把资源当绕过策略的后门。先验证目标 Host 真的消费 resources。
 3. **Host & Agent Registry**：配置哪些 Host/Agent 类型被允许、能用哪些工具、审计标签是什么；支持吊销。
 4. **最小身份接入**：验证 IdP JWT，提取 user/tenant/group/clearance 并映射策略；完整 Token Exchange 仍在 0.3。
 5. **伙伴租户最小实现**：独立 token/tenant、工具白名单、时限、行过滤；先做设计 + 测试，不做“通用多租户平台”。
+6. **Manifest JSON Schema + 校验 CLI（进行中 #37）**：为语义契约提供编辑器 schema 与零依赖校验命令；不替代连接器只读与身份校验。
 
 **验收：** schema/测试/威胁模型更新；至少一个负向测试（越权必须失败）；不改变 0.1 默认行为。
 

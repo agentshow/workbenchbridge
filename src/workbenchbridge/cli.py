@@ -10,6 +10,7 @@ from pathlib import Path
 from . import __version__
 from .config import AppConfig
 from .demo import seed
+from .manifest import validate_manifest_data
 from .server import BridgeService, run_server
 from .snapshot import build_snapshot
 from .stdio import run_stdio
@@ -38,6 +39,16 @@ def build_parser() -> argparse.ArgumentParser:
     seed_parser.add_argument("--root", default=None, help="Project root (default: auto)")
 
     sub.add_parser("verify-audit", help="Verify the audit hash chain")
+
+    validate_parser = sub.add_parser(
+        "validate-manifest",
+        help="Validate a semantic manifest without starting the server",
+    )
+    validate_parser.add_argument(
+        "--path",
+        default="config/manifest.json",
+        help="Path to manifest JSON (default: config/manifest.json)",
+    )
 
     snapshot_parser = sub.add_parser(
         "snapshot",
@@ -69,6 +80,53 @@ def main(argv: list[str] | None = None) -> int:
         root = Path(args.root).expanduser().resolve() if args.root else None
         print(json.dumps(seed(root), ensure_ascii=False, indent=2))
         return 0
+
+    if args.command == "validate-manifest":
+        manifest_path = Path(args.path).expanduser().resolve()
+        try:
+            raw = manifest_path.read_text(encoding="utf-8")
+        except OSError as exc:
+            print(
+                json.dumps(
+                    {
+                        "status": "error",
+                        "path": str(manifest_path),
+                        "errors": [f"Unable to read manifest: {exc}"],
+                    },
+                    ensure_ascii=False,
+                    indent=2,
+                )
+            )
+            return 2
+        try:
+            data = json.loads(raw)
+        except json.JSONDecodeError as exc:
+            print(
+                json.dumps(
+                    {
+                        "status": "error",
+                        "path": str(manifest_path),
+                        "errors": [f"Invalid JSON: {exc}"],
+                    },
+                    ensure_ascii=False,
+                    indent=2,
+                )
+            )
+            return 2
+
+        errors, warnings = validate_manifest_data(data)
+        metrics = data.get("metrics") if isinstance(data, dict) else None
+        entities = data.get("entities") if isinstance(data, dict) else None
+        result = {
+            "status": "invalid" if errors else "ok",
+            "path": str(manifest_path),
+            "metrics": len(metrics) if isinstance(metrics, dict) else 0,
+            "entities": len(entities) if isinstance(entities, dict) else 0,
+            "errors": errors,
+            "warnings": warnings,
+        }
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+        return 1 if errors else 0
 
     config = AppConfig.load(args.config)
 

@@ -166,7 +166,7 @@ python -m workbenchbridge --config config/config.json verify-audit
 python -m unittest discover -s tests -v
 ```
 
-预期 24 项测试定义；本地运行 23 项通过，1 项 Docker Compose smoke 在非 CI 环境跳过。
+预期 34 项测试定义；本地运行 33 项通过，1 项 Docker Compose smoke 在非 CI 环境跳过。
 
 ## 8. 用 MCP 客户端接入
 

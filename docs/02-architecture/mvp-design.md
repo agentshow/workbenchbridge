@@ -111,12 +111,13 @@ src/workbenchbridge/
 
 ## 测试
 
-24 项测试定义（本地运行 23 项；Docker Compose smoke 仅在 CI 运行）：
+34 项测试定义（本地运行 33 项；Docker Compose smoke 仅在 CI 运行）：
 
 - 策略：未知 token、销售区域、实习生拒绝、财务全区域、脱敏。
 - 查询：跨源指标、销售仅华东、实习生拒绝、实体脱敏+关联、区域外 not found、机密文档过滤、审计链有效。
 - 审计：哈希链有效、篡改检测。
 - MCP：initialize、tools/list、tools/call、拒绝、未知 token。
+- Manifest 校验：有效样例、缺失 metrics、SQL 区域标记、period 边界、默认期间引用、实体必填字段、CLI 退出码。
 - Snapshot：语义/策略/源存在性；输出不含业务行、令牌或连接器路径。
 
 运行：

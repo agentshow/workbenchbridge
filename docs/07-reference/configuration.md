@@ -58,7 +58,15 @@ config/
 
 ## `manifest.json`
 
-完整规范见[语义契约](../02-architecture/semantic-contract.md)。最小结构：
+完整规范见[语义契约](../02-architecture/semantic-contract.md)。编辑器结构参考：[`config/manifest.schema.json`](../../config/manifest.schema.json)。
+
+在接入前运行零依赖校验：
+
+```bash
+PYTHONPATH=src python -m workbenchbridge validate-manifest --path config/manifest.json
+```
+
+退出码 `0` 表示结构可加载，`1` 表示存在结构错误，`2` 表示文件不可读或 JSON 语法错误。校验输出包含 `errors` 与 `warnings`；`warnings` 不会阻止加载，但会提示缺少治理字段或只声明了 0.1 暂不执行的维度。该命令不替代部署时的策略、连接器只读与身份校验。
 
 ```json
 {
@@ -105,10 +113,14 @@ config/
 
 校验规则（MVP）：
 
-- `metrics` 非空。
-- 每个指标有 `name/sql/region_column/sources/periods`。
-- SQL 必须含 `/*REGION_FILTER*/`。
-- `dimensions` 目前只允许 `region`（查询层限制）。
+- `metrics` 必须是非空对象。
+- 每个指标必须有 `name/sql/region_column/sources/periods`；`sql` 必须含 `/*REGION_FILTER*/`。
+- `periods` 必须是非空对象；每个期间的 `start`/`end` 必须是合法 `YYYY-MM-DD` 且 `start < end`。
+- `default_period` 如果存在，必须指向已定义的期间；缺失时只给 warning，但调用方必须显式传 period。
+- `sources` 必须是非空字符串数组。
+- 实体如果存在，必须有 `name/connector/table/id_column/region_column/fields`；`related` 必须有 `name/connector/table/foreign_key/columns`。
+- `dimensions` 目前只允许 `region`；其他维度给出 warning，因为 0.1 查询层只执行 `region`。
+- 缺 `description/unit/owner/version/sensitivity/definition` 只给 warning，不阻止加载。
 
 ## `policy.json`
 

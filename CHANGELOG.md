@@ -4,6 +4,15 @@ All notable changes to this project will be documented here.
 
 ## [Unreleased]
 
+### Added
+
+- Added `workbenchbridge validate-manifest`, a zero-dependency CLI that reports actionable manifest errors and warnings with exit codes `0`/`1`/`2`.
+- Added `config/manifest.schema.json` as an editor and review aid for the semantic contract.
+
+### Changed
+
+- Manifest loading now reports every structural error it finds instead of stopping at the first one. Existing valid manifests load unchanged.
+
 ## [0.1.3] — 2026-12-24
 
 ### Added
