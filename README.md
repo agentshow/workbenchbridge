@@ -13,6 +13,7 @@
 [![Python](https://img.shields.io/badge/python-3.11%2B-3776AB.svg)](pyproject.toml)
 [![MCP](https://img.shields.io/badge/MCP-2025--06--18-6f42c1.svg)](docs/07-reference/mcp-tools.md)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25041419.svg)](https://doi.org/10.5281/zenodo.25041419)
+[![Glama MCP server](https://glama.ai/mcp/servers/agentshow/workbenchbridge/badges/score.svg)](https://glama.ai/mcp/servers/agentshow/workbenchbridge)
 
 > AI workbenches are easy to demo in a boardroom and hard to deploy across a real enterprise. WorkbenchBridge is the layer between them: one governed MCP endpoint, one enterprise-owned semantic contract, one policy and audit boundary, many source connectors, and clear boundaries for multiple workbenches, business units and external partners.
 
