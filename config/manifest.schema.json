@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/agentshow/workbenchbridge/config/manifest.schema.json",
+  "title": "WorkbenchBridge semantic manifest",
+  "description": "Enterprise-owned semantic contract for metrics and entities. This schema is an editor and review aid; the runtime validator is `workbenchbridge validate-manifest`.",
+  "type": "object",
+  "required": ["metrics"],
+  "properties": {
+    "version": {
+      "type": ["string", "number"],
+      "description": "Manifest format version. 0.1 uses \"0.1\"."
+    },
+    "owner": {
+      "type": "string",
+      "description": "Team accountable for the contract."
+    },
+    "metrics": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "$ref": "#/$defs/metric"
+      }
+    },
+    "entities": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/entity"
+      }
+    }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "metric": {
+      "type": "object",
+      "required": ["name", "sql", "region_column", "sources", "periods"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "description": {"type": "string"},
+        "unit": {"type": "string"},
+        "owner": {"type": "string"},
+        "version": {"type": "string"},
+        "sensitivity": {"type": "string"},
+        "sql": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\/\\*REGION_FILTER\\*\\/"
+        },
+        "region_column": {"type": "string", "minLength": 1},
+        "dimensions": {
+          "type": "object",
+          "properties": {
+            "region": {"type": "string"}
+          },
+          "additionalProperties": {"type": "string"}
+        },
+        "periods": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "$ref": "#/$defs/period"
+          }
+        },
+        "default_period": {"type": "string"},
+        "sources": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"type": "string", "minLength": 1}
+        },
+        "definition": {
+          "type": "object",
+          "properties": {
+            "formula": {"type": "string"},
+            "time_basis": {"type": "string"},
+            "excludes": {"type": "array", "items": {"type": "string"}},
+            "region_basis": {"type": "string"},
+            "currency": {"type": "string"}
+          },
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": true
+    },
+    "period": {
+      "type": "object",
+      "required": ["start", "end"],
+      "properties": {
+        "start": {"type": "string", "format": "date"},
+        "end": {"type": "string", "format": "date"}
+      },
+      "additionalProperties": true
+    },
+    "entity": {
+      "type": "object",
+      "required": ["name", "connector", "table", "id_column", "region_column", "fields"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "connector": {"type": "string", "minLength": 1},
+        "table": {"type": "string", "minLength": 1},
+        "id_column": {"type": "string", "minLength": 1},
+        "region_column": {"type": "string", "minLength": 1},
+        "sensitivity": {"type": "string"},
+        "mask_fields": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1}
+        },
+        "fields": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"type": "string", "minLength": 1}
+        },
+        "related": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/related"}
+        }
+      },
+      "additionalProperties": true
+    },
+    "related": {
+      "type": "object",
+      "required": ["name", "connector", "table", "foreign_key", "columns"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "connector": {"type": "string", "minLength": 1},
+        "table": {"type": "string", "minLength": 1},
+        "foreign_key": {"type": "string", "minLength": 1},
+        "columns": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"type": "string", "minLength": 1}
+        },
+        "order_by": {"type": "string"},
+        "limit": {"type": "integer", "minimum": 1, "maximum": 20}
+      },
+      "additionalProperties": true
+    }
+  }
+}

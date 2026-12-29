@@ -136,6 +136,22 @@ nav_order: 3
 - `related` 允许“客户 + 最近订单”跨源组装；每个关联有独立 limit。
 - 区域过滤会作用在主实体；关联记录不自动继承区域，生产应显式加策略。
 
+## Schema 与校验
+
+`config/manifest.schema.json` 是契约的 JSON Schema，可用于编辑器补全和评审。运行时提供零依赖的校验命令：
+
+```bash
+PYTHONPATH=src python -m workbenchbridge validate-manifest --path config/manifest.json
+```
+
+输出为 JSON，包含 `status`、指标/实体数量、`errors` 和 `warnings`：
+
+- `status: ok`，退出码 0：可以加载。
+- `status: invalid`，退出码 1：存在结构错误，例如缺 `metrics`、SQL 缺 `/*REGION_FILTER*/`、period 起止日期无效、`default_period` 指向不存在的期间、实体缺必填字段。
+- `status: error`，退出码 2：文件不可读或 JSON 语法错误。
+
+`warnings` 不会阻止加载，但提示缺少 `description`、`owner`、`version`、`sensitivity`、`definition` 等治理字段。校验 CLI 只检查契约结构和关键引用，不是 SQL 沙箱；SQL 只读约束、查询超时和连接器权限仍由运行时与后续安全边界负责。
+
 ## 版本与治理
 
 ### 版本
@@ -184,9 +200,10 @@ nav_order: 3
 3. 写只读 SQL，包含 `/*REGION_FILTER*/`。
 4. 配 `region_column`、`dimensions`、`periods`、`default_period`、`sources`、`definition`。
 5. 在 `config/policy.json` 里确认角色可见/拒绝。
-6. 跑 `python -m unittest discover -s tests -v`。
-7. 用 `python -m workbenchbridge call --tool query_metric ...` 验证。
-8. 更新文档/变更记录。
+6. 跑 `PYTHONPATH=src python -m workbenchbridge validate-manifest --path config/manifest.json`，先修正 errors，再检查 warnings。
+7. 跑 `python -m unittest discover -s tests -v`。
+8. 用 `python -m workbenchbridge call --tool query_metric ...` 验证。
+9. 更新文档/变更记录。
 
 ## 与旧版 9 工具设计的关系
 
