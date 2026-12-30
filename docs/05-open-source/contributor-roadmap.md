@@ -33,7 +33,7 @@ nav_order: 4
 3. **Host & Agent Registry**：配置哪些 Host/Agent 类型被允许、能用哪些工具、审计标签是什么；支持吊销。
 4. **最小身份接入**：验证 IdP JWT，提取 user/tenant/group/clearance 并映射策略；完整 Token Exchange 仍在 0.3。
 5. **伙伴租户最小实现**：独立 token/tenant、工具白名单、时限、行过滤；先做设计 + 测试，不做“通用多租户平台”。
-6. **Manifest JSON Schema + 校验 CLI（进行中 #37）**：为语义契约提供编辑器 schema 与零依赖校验命令；不替代连接器只读与身份校验。
+6. **Manifest JSON Schema + 校验 CLI（已完成 #37）**：为语义契约提供编辑器 schema 与零依赖校验命令；不替代连接器只读与身份校验。
 
 **验收：** schema/测试/威胁模型更新；至少一个负向测试（越权必须失败）；不改变 0.1 默认行为。
 
