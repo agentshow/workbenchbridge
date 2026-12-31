@@ -85,6 +85,29 @@ Auth: Authorization: Bearer <user-token>
 - `PYTHONPATH` 指向 `src`，或者先 `pip install -e .` 后省略。
 - `WORKBENCHBRIDGE_TOKEN` 是员工 token，不是 admin token。
 
+macOS / Linux 示例（见 [`generic-stdio-unix.json`](../../examples/hosts/generic-stdio-unix.json)）：
+
+```json
+{
+  "mcpServers": {
+    "workbenchbridge": {
+      "command": "python3",
+      "args": [
+        "-m",
+        "workbenchbridge",
+        "--config",
+        "/path/to/workbenchbridge/config/config.json",
+        "stdio"
+      ],
+      "env": {
+        "WORKBENCHBRIDGE_TOKEN": "<user-token>",
+        "PYTHONPATH": "/path/to/workbenchbridge/src"
+      }
+    }
+  }
+}
+```
+
 ## 常见 Host 示例
 
 ### Claude Desktop
