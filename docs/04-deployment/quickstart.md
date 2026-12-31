@@ -81,7 +81,7 @@ curl http://127.0.0.1:8787/health
 预期：
 
 ```json
-{"status":"ok","name":"workbenchbridge","version":"0.1.3","tools":4,"sources":["crm","erp","finance","knowledge"]}
+{"status":"ok","name":"workbenchbridge","version":"0.1.4","tools":4,"sources":["crm","erp","finance","knowledge"]}
 ```
 
 ## 5. 调一个真实查询

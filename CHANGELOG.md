@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented here.
 
-## [Unreleased]
+## [0.1.4] — 2026-12-31
 
 ### Added
 
@@ -12,6 +12,13 @@ All notable changes to this project will be documented here.
 ### Changed
 
 - Manifest loading now reports every structural error it finds instead of stopping at the first one. Existing valid manifests load unchanged.
+
+### Documentation
+
+- Added the Glama MCP server listing backlink to the README, without changing the 0.1 scope boundary.
+- Marked manifest schema and validation as shipped in the contributor roadmap.
+
+This is a 0.1 MVP patch. It does not claim the broader 0.2.0 hardening scope: structured audit export, connector read-only/timeout enforcement and Docker non-root hardening remain planned.
 
 ## [0.1.3] — 2026-12-24
 
